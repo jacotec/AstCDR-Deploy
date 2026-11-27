@@ -940,11 +940,11 @@ In the order of the role page. *L* = licensed version only.
 | Area | Right | What it allows |
 |---|---|---|
 | Journal | Journal: own calls only | List, costs and statistics show only calls that involved one of the user's **own extensions**. |
+| | Journal: calls of my queues | Additionally every call that went through one of the user's queues — even when someone else took it. *My queues* are the queues one of the user's own extensions is a member of (static or dynamic, even while logged out; known from the operator panel) plus the queues assigned under *Users*. Adds to *own calls only*. |
 | | Journal: all calls | All calls of the PBX. |
 | | Export (CSV/PDF) | Exports of journal, costs and statistics — limited to the journal rights. |
 | | See costs | Cost columns, the costs page and costs in printouts. |
 | | Technical details | Cause number, dialplan context, SIP call ID and addresses in the call details. |
-| | Journal: calls of my queues | Additionally every call that went through one of the user's queues — even when someone else took it. *My queues* are the queues one of the user's own extensions is a member of (static or dynamic, even while logged out; known from the operator panel) plus the queues assigned under *Users*. Adds to *own calls only*. |
 | Statistics | Statistics | The statistics page — limited to the journal rights. |
 | Operator panel *(L)* | Open panel | The panel with the visible extensions, queues and trunks; agents pause and log themselves in/out. |
 | | Dial | Dial from your own desk, join conference rooms. |

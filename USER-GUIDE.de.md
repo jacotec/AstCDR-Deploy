@@ -995,11 +995,11 @@ In der Reihenfolge der Rollenseite. *L* = nur lizenzierte Version.
 | Bereich | Recht | Was es erlaubt |
 |---|---|---|
 | Journal | Journal: nur eigene Anrufe | Liste, Kosten und Statistik zeigen nur Anrufe, an denen eine der **eigenen Nebenstellen** des Benutzers beteiligt war. |
+| | Journal: Anrufe meiner Queues | Zusätzlich jeder Anruf, der über eine seiner Queues lief — auch wenn ein anderer ihn angenommen hat. *Meine Queues* sind die Queues, in denen eine eigene Nebenstelle Mitglied ist (statisch oder dynamisch, auch gerade abgemeldet; bekannt aus dem Operator-Panel), plus die unter *Benutzer* zugewiesenen. Ergänzt *nur eigene Anrufe*. |
 | | Journal: alle Anrufe | Alle Anrufe der Anlage. |
 | | Export (CSV/PDF) | Exporte von Journal, Kosten und Statistik — im Umfang der Journal-Rechte. |
 | | Kosten sehen | Kostenspalten, die Kostenseite und Kosten im Ausdruck. |
 | | Technische Details | Cause-Nummer, Dialplan-Kontext, SIP-Call-ID und Adressen in den Anrufdetails. |
-| | Journal: Anrufe meiner Queues | Zusätzlich jeder Anruf, der über eine seiner Queues lief — auch wenn ein anderer ihn angenommen hat. *Meine Queues* sind die Queues, in denen eine eigene Nebenstelle Mitglied ist (statisch oder dynamisch, auch gerade abgemeldet; bekannt aus dem Operator-Panel), plus die unter *Benutzer* zugewiesenen. Ergänzt *nur eigene Anrufe*. |
 | Statistik | Statistik | Die Statistik-Seite — im Umfang der Journal-Rechte. |
 | Operator-Panel *(L)* | Panel öffnen | Das Panel mit den sichtbaren Nebenstellen, Queues und Ämtern; Agents pausieren sich und melden sich selbst an/ab. |
 | | Wählen | Vom eigenen Arbeitsplatz aus wählen, Konferenzräumen beitreten. |
