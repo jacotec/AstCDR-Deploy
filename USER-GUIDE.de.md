@@ -969,7 +969,10 @@ Superadmins zählt nur die Rolle **Superadmin**.
 **Reiter Benutzer.** SSO-Konten erscheinen nach ihrer ersten Anmeldung. Öffne einen Benutzer,
 um seine Rollen und OIDC-Gruppen aus der letzten Anmeldung zu sehen und ihm seine **eigenen
 Nebenstellen** zuzuweisen — auch virtuelle wie eine Voicemail-Box. Ein Benutzer mit *nur
-eigene Anrufe* und ohne Nebenstelle sieht keine Anrufe. **Benutzer löschen** entfernt das
+eigene Anrufe* und ohne Nebenstelle sieht keine Anrufe. Unter **Queues im Journal** weist du
+Queues zu, deren Anrufe der Benutzer mit dem Recht *Journal: Anrufe meiner Queues* sieht —
+praktisch bei mehrstufigen Queues; die Queues, in denen eine seiner Nebenstellen Mitglied ist,
+stehen dort ebenfalls und brauchen keine Zuweisung. **Benutzer löschen** entfernt das
 Konto samt Nebenstellen und persönlichen Einstellungen; entferne einen SSO-Benutzer zuerst in
 deinem Identity-Provider, sonst legt die nächste Anmeldung das Konto neu an. Dein eigenes
 Konto kannst du nicht löschen. Löschen meldet den Benutzer sofort ab.
@@ -996,6 +999,7 @@ In der Reihenfolge der Rollenseite. *L* = nur lizenzierte Version.
 | | Export (CSV/PDF) | Exporte von Journal, Kosten und Statistik — im Umfang der Journal-Rechte. |
 | | Kosten sehen | Kostenspalten, die Kostenseite und Kosten im Ausdruck. |
 | | Technische Details | Cause-Nummer, Dialplan-Kontext, SIP-Call-ID und Adressen in den Anrufdetails. |
+| | Journal: Anrufe meiner Queues | Zusätzlich jeder Anruf, der über eine seiner Queues lief — auch wenn ein anderer ihn angenommen hat. *Meine Queues* sind die Queues, in denen eine eigene Nebenstelle Mitglied ist (statisch oder dynamisch, auch gerade abgemeldet; bekannt aus dem Operator-Panel), plus die unter *Benutzer* zugewiesenen. Ergänzt *nur eigene Anrufe*. |
 | Statistik | Statistik | Die Statistik-Seite — im Umfang der Journal-Rechte. |
 | Operator-Panel *(L)* | Panel öffnen | Das Panel mit den sichtbaren Nebenstellen, Queues und Ämtern; Agents pausieren sich und melden sich selbst an/ab. |
 | | Wählen | Vom eigenen Arbeitsplatz aus wählen, Konferenzräumen beitreten. |

@@ -916,7 +916,9 @@ role counts.
 **Users tab.** SSO accounts appear after their first sign-in. Open a user to see their
 roles and OIDC groups from the last sign-in and to assign their **own extensions** — also
 virtual ones such as a voicemail box. A user with *own calls only* and no extension sees
-no calls. **Delete user** removes the account with its extensions and personal settings;
+no calls. Under **Queues in the journal** you assign queues whose calls the user sees with
+the right *Journal: calls of my queues* — handy for multi-level queues; the queues one of
+their extensions is a member of are listed there too and need no assignment. **Delete user** removes the account with its extensions and personal settings;
 remove an SSO user from your identity provider first, otherwise the next sign-in creates
 the account again. You cannot delete your own account. Deleting signs the user out at once.
 
@@ -942,6 +944,7 @@ In the order of the role page. *L* = licensed version only.
 | | Export (CSV/PDF) | Exports of journal, costs and statistics — limited to the journal rights. |
 | | See costs | Cost columns, the costs page and costs in printouts. |
 | | Technical details | Cause number, dialplan context, SIP call ID and addresses in the call details. |
+| | Journal: calls of my queues | Additionally every call that went through one of the user's queues — even when someone else took it. *My queues* are the queues one of the user's own extensions is a member of (static or dynamic, even while logged out; known from the operator panel) plus the queues assigned under *Users*. Adds to *own calls only*. |
 | Statistics | Statistics | The statistics page — limited to the journal rights. |
 | Operator panel *(L)* | Open panel | The panel with the visible extensions, queues and trunks; agents pause and log themselves in/out. |
 | | Dial | Dial from your own desk, join conference rooms. |

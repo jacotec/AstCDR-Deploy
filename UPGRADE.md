@@ -214,7 +214,7 @@ Worth backing up:
 - **`config.yaml`** and **`.env`** — your configuration and secrets.
 - The **`license/`** folder — your `astcdr.lic`.
 - The **Postgres volume** — the call cache itself can always be rebuilt from the PBX,
-  but some data cannot: **users and their preferences, roles, extension assignments, the
+  but some data cannot: **users and their preferences, roles, extension and queue assignments, the
   audit log, phone-book and phone-control settings, personal phone books** and the
   **codec data** (captured live, nowhere else stored). A dump covers all of it:
   `docker compose exec cdrj-postgres pg_dump -U cdrjournal cdrjournal > astcdr.sql`.
