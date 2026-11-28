@@ -45,8 +45,9 @@ on start.
 - **Voicemail** (listen, mark, forward, delete) and **call recordings** (play, download,
   delete, start and stop) — in the panel and in the journal.
 - **Phone books:** LDAP, CardDAV, the FreePBX Contact Manager and a personal CardDAV book
-  per user — names in the journal and the panel, number suggestions while dialing, and
-  caller names on the phones via CallerID Superfecta.
+  per user — names in the journal and the panel, number suggestions while dialing,
+  caller names on the phones via CallerID Superfecta, and real names instead of
+  "automatically added" in the FreePBX allowlist.
 - **Who may do what** is set per role, down to single functions and the extensions a user
   may see; every action lands in the audit log.
 

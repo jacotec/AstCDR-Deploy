@@ -996,7 +996,9 @@ In the order of the role page. *L* = licensed version only.
 numbers comparable), the sync interval, and the sources **LDAP**, **CardDAV** and **FreePBX
 Contact Manager** — each with **Test connection**, its contact count or last error, and
 **Sync now**. Also here: **CallerID Superfecta**, which shows the names from the phone
-books on the phones' displays. Field by field:
+books on the phones' displays, and **Write names into the allowlist**, which gives the
+numbers FreePBX adds to its allowlist automatically ("automatically added") the name from a
+phone book or from the last incoming call. Field by field:
 [CONFIGURATION.md → Phone books](CONFIGURATION.md#phone-books-licensed-version).
 
 ### Speed dials

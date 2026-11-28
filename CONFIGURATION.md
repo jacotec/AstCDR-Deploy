@@ -548,6 +548,28 @@ phones then show the name from the global phone books. The address only answers 
 the token and from the allowed addresses (default: the PBX itself); generating a new
 token invalidates the old address.
 
+**Names in the FreePBX allowlist.** If an outbound route has *Allowlist Called Numbers*
+switched on (FreePBX module *Allowlist*), every dialed number lands in the allowlist with
+the description `automatically added`. Switch on *Write names into the allowlist* on the
+same page, and AstCDR replaces that description with a real name as soon as it knows one:
+
+1. from the **global phone books**,
+2. otherwise from the **own address book** of a user whose extension called with that
+   number (most recent call first),
+3. otherwise the **caller name of the last incoming call** from that number (CallerID
+   Superfecta or the trunk) — from the whole history in the journal.
+
+- Only entries reading `automatically added` are touched, plus names AstCDR wrote itself
+  and nobody changed since — those follow the phone book when a name changes there. A
+  description changed by hand in FreePBX is never touched again. The number itself (the
+  key the allowlist check uses) is never changed.
+- Runs every 15 minutes (so names from older calls arrive too) and right away when you
+  switch it on or a phone book changes. The card shows how many entries are named and how
+  many still have no name; every run that writes names lands in the audit log.
+- Needs the **operator panel** (`panel: enabled: true`) — AstCDR writes into the PBX's
+  AstDB through the AMI (actions `DBGetTree` and `DBPut`, write permissions `reporting` and
+  `system`, which the panel needs anyway). Off by default.
+
 ## `ui` — appearance & behavior
 
 ```yaml

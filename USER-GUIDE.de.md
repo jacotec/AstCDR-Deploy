@@ -1054,7 +1054,9 @@ Ortsvorwahl (damit Nummern vergleichbar werden), das Abgleich-Intervall und die 
 **LDAP**, **CardDAV** und **FreePBX Contact Manager** — jede mit **Verbindung testen**,
 ihrer Kontaktzahl oder dem letzten Fehler und **Jetzt abgleichen**. Ebenfalls hier:
 **CallerID Superfecta**, das die Namen aus den Telefonbüchern auf den Displays der Telefone
-anzeigt. Feld für Feld:
+anzeigt, und **Namen in die Allowlist schreiben**, das den Nummern, die FreePBX automatisch
+in seine Allowlist aufnimmt („automatically added“), den Namen aus einem Telefonbuch oder
+vom letzten eingehenden Anruf gibt. Feld für Feld:
 [CONFIGURATION.md → Phone books](CONFIGURATION.md#phone-books-licensed-version).
 
 ### Kurzwahlen
