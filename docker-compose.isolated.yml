@@ -119,6 +119,28 @@ services:
       - "host.docker.internal:host-gateway"
     networks: [internal]
 
+  # LDAP server for desk phones (optional, licensed; idles until switched on under
+  # Admin -> Phone books). In this network keep the ports there at 3389/3636 and choose
+  # the host ports via LDAP_PORT / LDAPS_PORT in .env.
+  cdrj-ldap:
+    image: ${CDRJ_IMAGE:-ghcr.io/jacotec/astcdr:latest}
+    restart: unless-stopped
+    command: ["python", "-m", "app.ldapsrv"]
+    env_file: [.env]
+    environment:
+      CACHE_DB_HOST: cdrj-postgres
+      CACHE_DB_PORT: "5432"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./license:/app/license:ro   # license folder (the LDAP server is a licensed feature)
+    depends_on:
+      cdrj-postgres:
+        condition: service_healthy
+    ports:
+      - "${LDAP_PORT:-3389}:3389"
+      - "${LDAPS_PORT:-3636}:3636"
+    networks: [internal]
+
 volumes:
   pgdata: {}
 

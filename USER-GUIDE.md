@@ -457,8 +457,11 @@ Right names in *italics* refer to the [rights table](#rights).
   new messages). While a caller is **in the voicemail** of such a box (greeting or
   recording — Asterisk does not tell them apart), or someone **checks the mailbox**, the
   box's tile shows that as a line with the caller and the duration (it may appear up to two
-  seconds late: Asterisk reports it on request only). A **fax being received** shows the
-  same way on the tile of the fax recipient's extension.
+  seconds late: Asterisk reports it on request only). The same applies to a normal
+  extension whose caller went to its **voicemail**: the line stays on the tile with a small
+  **envelope** in front of the number, but the extension shows **free** — the phone isn't
+  busy (like the phone's BLF key). A **fax being received** shows the same way on the tile
+  of the fax recipient's extension.
 - Every tile has room for **two lines** (calls), so the grid never jumps when calls come
   and go; a third call shows as **+1** in the tile header. Each line shows a coloured dot
   for what is happening (red talking, amber ringing, violet square holding / on hold),
@@ -551,8 +554,8 @@ desk tile first — it gets a frame, and the buttons act on that participant onl
 Next to the toolbar: the search field, the sort order (number / name), **Normal / Compact**
 (smaller tiles, so a switchboard sees more extensions at once; remembered per user), the
 **bell** ([notifications](#notifications)) and **?** (legend: the colours of tiles and
-dots — round = a person, square = held or a machine such as voicemail or fax — and the
-keyboard shortcuts).
+dots — round = a person, square = held or a fax, envelope = a caller in the voicemail — and
+the keyboard shortcuts).
 
 ### Dialing and answering
 
@@ -753,10 +756,14 @@ the [audit log](#audit-log).
 ### Notifications
 
 The **bell** in the toolbar sets which events pop up as desktop notifications (Windows
-notification area, macOS notification centre): *Call to my extensions*, *Call ringing
-elsewhere (can be picked up)* (only with the right *Pick up*), *Unanswered call to my
-extensions*, *New voicemail in my mailboxes*, *Caller waiting in one of my queues* — and
-whether a notification *stays until I dismiss it*. **Allow notifications** asks the browser
+notification area, macOS notification centre): *Call to my extensions*, *External call
+ringing elsewhere (can be picked up)* and *Internal call ringing elsewhere (can be picked
+up)* (both only with the right *Pick up*), *Unanswered call to my extensions*, *New
+voicemail in my mailboxes*, *Caller waiting in one of my queues* — and whether a
+notification *stays until I dismiss it*. A call that rings at several extensions at once
+(queue, ring group) gives **one** notification ("Ringing at 3 extensions — pick up?", the
+extensions in the text); if it also rings at one of yours, you only get *Call to my
+extensions*. **Allow notifications** asks the browser
 for permission once; **Test notification** shows one right away. Notifications appear while
 AstCDR is open (browser tab or installed app) and its window is not in front; clicking one
 brings the panel to the front (for voicemail it opens the box). On iPad/iPhone they only
@@ -918,7 +925,10 @@ roles and OIDC groups from the last sign-in and to assign their **own extensions
 virtual ones such as a voicemail box. A user with *own calls only* and no extension sees
 no calls. Under **Queues in the journal** you assign queues whose calls the user sees with
 the right *Journal: calls of my queues* — handy for multi-level queues; the queues one of
-their extensions is a member of are listed there too and need no assignment. **Delete user** removes the account with its extensions and personal settings;
+their extensions is a member of are listed there too and need no assignment. Under
+**Phone book credentials** you give the user's phones access to the global phone books
+and/or their own address book; the page then shows user name, password and the addresses
+to enter on the phone. **Delete user** removes the account with its extensions and personal settings;
 remove an SSO user from your identity provider first, otherwise the next sign-in creates
 the account again. You cannot delete your own account. Deleting signs the user out at once.
 
@@ -985,8 +995,9 @@ In the order of the role page. *L* = licensed version only.
   phone control*: the devices currently registered on the extension with address and a
   suggested type; **Use** fills in an entry, you add the token or password (eye button to
   show it). Types: *Yealink* (via the PBX, nothing to enter), *Auerswald COMfortel D
-  series* (address + token) and *COMfortel 1400/2600/3600 IP* (address + web login; answer
-  only). Phone-side settings: [CONFIGURATION.md → Phone control](CONFIGURATION.md#phone-control-answer-and-hold-from-the-panel-licensed-version).
+  series* (address + token), *COMfortel 1400/2600/3600 IP* (address + web login; answer
+  only) and *SIP NOTIFY talk/hold* (e.g. Groundwire, Poly — also for devices AstCDR does
+  not recognise; part of the user agent to recognise the device). Phone-side settings: [CONFIGURATION.md → Phone control](CONFIGURATION.md#phone-control-answer-and-hold-from-the-panel-licensed-version).
 - **Conference rooms for moving calls** — *From room* / *To room*: the FreePBX conference
   rooms *Move into a conference* may use (empty = button off).
 
@@ -998,8 +1009,14 @@ Contact Manager** — each with **Test connection**, its contact count or last e
 **Sync now**. Also here: **CallerID Superfecta**, which shows the names from the phone
 books on the phones' displays, and **Write names into the allowlist**, which gives the
 numbers FreePBX adds to its allowlist automatically ("automatically added") the name from a
-phone book or from the last incoming call. Field by field:
-[CONFIGURATION.md → Phone books](CONFIGURATION.md#phone-books-licensed-version).
+phone book or from the last incoming call. **Phone book for desk phones** makes the
+sources you tick available as a file for Yealink, Fanvil, Htek, Grandstream, Snom and
+Gigaset phones — and as a read-only **CardDAV** address book for smartphones and mail
+programs — with its own user name and password and the ready-made address per
+manufacturer. **LDAP server for phones** serves the same phone books to desk phones of
+any make via LDAP or LDAPS — with the same credentials, a certificate generated or
+uploaded here (or TLS at your reverse proxy), and the values to enter on the phone. Field
+by field: [CONFIGURATION.md → Phone books](CONFIGURATION.md#phone-books-licensed-version).
 
 ### Speed dials
 

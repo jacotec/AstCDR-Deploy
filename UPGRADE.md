@@ -172,6 +172,14 @@ new `docker-compose.yml` from the bundle), then `docker compose up -d`:
 Without it the listener never sees your license and the capture stays off (log:
 *Codec capture requires a valid license*).
 
+### The LDAP server container (`cdrj-ldap`)
+
+From 2.0.1 the compose file contains a fifth service, `cdrj-ldap` — the LDAP server for
+desk phones (see [CONFIGURATION.md → Phone books](CONFIGURATION.md#phone-books-licensed-version)).
+The normal update (`git pull`, `docker compose pull`, `docker compose up -d`) brings it
+along; it idles until you switch the LDAP server on. If you maintain your own compose
+file, copy the `cdrj-ldap` service from the bundle into it.
+
 ## Pin a fixed version instead of `:latest`
 
 To stay on a specific version (and update only deliberately), set in `.env`:

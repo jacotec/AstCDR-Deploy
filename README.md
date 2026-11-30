@@ -48,6 +48,11 @@ on start.
   per user — names in the journal and the panel, number suggestions while dialing,
   caller names on the phones via CallerID Superfecta, and real names instead of
   "automatically added" in the FreePBX allowlist.
+- **Phone books on every device:** a phone book download for Yealink, Fanvil, Htek,
+  Grandstream, Snom and Gigaset, a built-in LDAP(S) server for desk phones of any make
+  (search and caller names, numbers found in any notation) and a read-only CardDAV address
+  book for iPhone, Android and mail programs — all with the same per-user or global
+  credentials.
 - **Who may do what** is set per role, down to single functions and the extensions a user
   may see; every action lands in the audit log.
 

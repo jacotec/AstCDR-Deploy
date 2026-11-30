@@ -489,6 +489,14 @@ extension. No `config.yaml` key is needed. Actions travel from `cdrj-web` to `cd
 through a small table in the AstCDR database (woken up instantly via PostgreSQL `NOTIFY`),
 so no extra port or token is involved.
 
+**Acrobits apps (Groundwire, Cloud Softphone).** In the background the Acrobits push
+service holds the registration (user agent `Acrobits SPIPS`); in the foreground the app
+registers itself as well. AstCDR treats both as **one** phone: the device list hides the
+push entry while the app is registered, and dialing goes straight to the app. For
+auto-answer pick *Call-Info* for the extension and switch on *Allow answer-after* in
+Groundwire. When the app is only reachable through the push service (background), whether
+it answers by itself is up to Acrobits and iOS.
+
 ---
 
 ## Phone control: answer and hold from the panel (licensed version)
@@ -505,10 +513,11 @@ their **own** extensions.
 | **Yealink** (T4x/T5x …) | SIP NOTIFY sent **by Asterisk** (`Event: ACTION-URI`) — works behind NAT too | nothing; *Action URI* must be enabled on the phone (`features.action_uri.enable = 1`, the default). On first use the phone may ask *Allow remote control?* — confirm once on the phone, or set `features.show_action_uri_option = 0`. AMI write `system` needed (`PJSIPNotify`). Tested with T57W, T87W, AX83H and AX86R. **If the phone acknowledges the commands but does nothing** (seen on an AX86R with firmware 180.87.0.15): set `features.show_action_uri_option = 0`. The setting is not in the phone's web interface — import a configuration file with it (*Settings → Configuration → Import CFG Configuration File*) or add it to your provisioning template. |
 | **Auerswald COMfortel D series** (firmware 1.4A+) | HTTPS action URL from `cdrj-ami` | IP/DNS name + token. On the phone: *Settings → Access*: enable *Allow Action URLs* and generate a token. |
 | **Auerswald COMfortel 1400/2600/3600 IP** | HTTP action URL from `cdrj-ami` | IP/DNS name + the phone's web login (Digest). *Receive Action URLs* must be on (factory default). **Answer only** — these phones have no hold, so the panel shows no hold button for them. |
+| **SIP NOTIFY talk/hold** (e.g. Acrobits Groundwire, Poly — also any phone AstCDR does not recognise) | SIP NOTIFY sent **by Asterisk into the running call** (`Event: talk` = answer / resume, `Event: hold` = hold; AMI `PJSIPNotify` with `Channel`) | *Recognise the device by*: part of its user agent (pre-filled by **Use**, e.g. `Acrobits SPIPS`; empty = any device of the extension). The phone must accept these NOTIFY messages — in Groundwire switch on processing of incoming NOTIFY messages with Event:talk/Event:hold. Needs no registration at the moment of the command (push apps). If several devices of the extension ring at once, all get the command; only those that understand it act. AMI write `system` needed. **Groundwire (tested):** answer works only while the app is in the foreground (in the background the call runs through Acrobits' push server, which does not pass the command on); hold and resume work only **once per call** — a second hold is ignored by the app (bug on Acrobits' side). |
 
 - **Network:** for the two Auerswald types the `cdrj-ami` container connects **to the
   phone** — it must reach the phone's address (LAN or VPN). Yealink needs no direct
-  connection.
+  connection, nor does *SIP NOTIFY talk/hold*.
 - **Credentials** are stored encrypted (key derived from `app.secret_key`) and shown in the
   dialog (eye button) — only admins with the right *Settings* can open it.
 - Answer only works while the call rings, hold only during a call, resume only while it is
@@ -541,12 +550,28 @@ Set up under **Admin → Phone books** — no `config.yaml` keys. AstCDR reads c
   caller name, which stays visible in the call details and the panel tooltip.
 
 **Names on the phones (CallerID Superfecta).** Switch on *CallerID Superfecta* on the same
-page and save: it shows an address with a secret token. In FreePBX (*Admin → CallerID
-Lookup Sources* / Superfecta) add a source of type **Regular Expressions** with this URL
-(`$thenumber` is replaced by FreePBX) and the pattern `(.+)`. On an incoming call the
-phones then show the name from the global phone books. The address only answers with
-the token and from the allowed addresses (default: the PBX itself); generating a new
-token invalidates the old address.
+page and save: the card then shows the values to enter, each with a copy button. In
+FreePBX:
+
+1. *Admin → CallerID Superfecta*, edit the scheme (e.g. *Default*). In the list of data
+   sources set **Regular Expressions 2** to *Yes* and click its wrench.
+2. Fill in **URL** = the address shown on the card (it contains a secret token;
+   `$thenumber` is replaced by Superfecta), leave **POST Data** empty, **Regular
+   Expressions** = `/(.+)/` (with the slashes), leave **Enable SPAM Match** off, and save.
+3. Move *Regular Expressions 2* to the top of the data source order: Superfecta takes the
+   first hit. If AstCDR does not know a number, the next source is asked.
+
+Use **version 2**, not *Regular Expressions 1*: under PHP 8 version 1 aborts the whole
+scheme as soon as an answer is empty or an error occurs (e.g. AstCDR briefly unreachable
+during an update) — the remaining sources are then not asked. Version 2 simply moves on.
+
+On an incoming call the phones then show the name from the global phone books. The
+address only answers with the token and from the **allowed addresses** (default: the PBX
+itself). If the request goes through your reverse proxy, AstCDR sees the proxy's address —
+add it to the list (a network such as `172.16.0.0/12` works too); the card shows the last
+rejected address and why (address not allowed or wrong token, e.g. an outdated URL). Test with *Debug and
+Test* in Superfecta and a number from the phone book. Generating a new token invalidates
+the old address.
 
 **Names in the FreePBX allowlist.** If an outbound route has *Allowlist Called Numbers*
 switched on (FreePBX module *Allowlist*), every dialed number lands in the allowlist with
@@ -569,6 +594,116 @@ same page, and AstCDR replaces that description with a real name as soon as it k
 - Needs the **operator panel** (`panel: enabled: true`) — AstCDR writes into the PBX's
   AstDB through the AMI (actions `DBGetTree` and `DBPut`, write permissions `reporting` and
   `system`, which the panel needs anyway). Off by default.
+
+**Phone book for desk phones.** Phones can download the phone books as a file over HTTPS —
+with their own credentials, bypassing the AstCDR login (SSO cannot be used by a phone):
+
+| Phone | Address | Credentials |
+|---|---|---|
+| Yealink | `https://<user>:<password>@<host>/phonebook/yealink.xml` | in the address |
+| Fanvil | `https://<host>/phonebook/fanvil.xml` | own fields |
+| Htek | `https://<host>/phonebook/htek.xml` | own fields (or in the address) |
+| Grandstream | path `<host>/phonebook/grandstream` (without `https://`, protocol HTTPS; the phone appends `/phonebook.xml`) | own fields |
+| Snom (firmware 10.1.178+) | `extdir_url` = `https://<host>/phonebook/snom.xml` | `extdir_user`, `extdir_password` |
+| Gigaset N670/N870 (central phone book) | `https://<host>/phonebook/gigaset.xml` | device-wide HTTP authentication |
+| **CardDAV** — iPhone/Mac, Android (DAVx⁵), Thunderbird, Auerswald sync | `https://<host>/carddav/<user>/phonebook/` (or just the server `<host>` — discovery via `/.well-known/carddav`) | user + password |
+
+- **What goes in:** tick *Include in the phone book for desk phones* on each global source
+  that phones should get. Saving creates the **global access** (user `global`, random
+  password). The card *Phone book for desk phones* shows user, password and the ready-made
+  address for every manufacturer, each with a copy button.
+- **Per user:** on a user's page (*Admin → Users*) under *Phone book credentials* tick
+  *Provide global phone books* and/or *Provide the user's own phone book* (their own
+  CardDAV address book). Both end up in **one** flat list. The user name for the phone is
+  the AstCDR login name, or derived from it if it contains characters that do not belong
+  in an address (`marco@example.com` → `marco`). Unticking both removes the access.
+- **Passwords** are 12 random characters (letters and digits, without look-alikes such as
+  `0`/`O`/`1`/`l`), stored encrypted (key from `app.secret_key`) and shown to admins so the
+  address can be copied at any time. *Generate new password* invalidates the old one —
+  every phone using it gets no phone book until it is reconfigured. After changing
+  `secret_key` the page asks you to generate new passwords.
+- **Number format:** *Number format for phones* (under *General*): international
+  (`+49 221 …`, default) or national (`0221 …`, foreign numbers `00 …`).
+- **Name order:** *Name order for phones* (under *General*): *First name Last name*
+  (default, the display name as everywhere in AstCDR) or *Last name, First name* — for
+  Yealink, Fanvil and Htek, which have a single name field (otherwise the phone lists
+  contacts by first name). Grandstream, Snom and Gigaset always get first and last name
+  in separate fields. Entries without a person's name (company only) stay as they are.
+- **Contents:** one flat, alphabetical list; the same contact from several sources appears
+  once; fax numbers are left out. Where a format only has fixed slots (Yealink 3 numbers,
+  Fanvil office/mobile/other, Gigaset 2 each of office/mobile/home), further numbers go into
+  a second entry with the same name. Yealink labels the numbers in the language of
+  `geo.lang`. The card warns when a list exceeds what a manufacturer documents (Htek and
+  Snom 1000 entries, Gigaset 2000, Yealink recommends at most 5000).
+- **CardDAV** is read-only: the address book announces itself as such, and changes from a
+  client are refused (`403`). Contacts carry an ETag and the book a sync token, so phones
+  and computers only reload what changed.
+- **Reverse proxy:** if your proxy puts its own login in front of AstCDR (forward auth),
+  exempt the paths `/phonebook/`, `/carddav/` and `/.well-known/carddav`. The proxy must
+  pass the WebDAV methods `PROPFIND` and `REPORT` (HAProxy, nginx and Traefik do by
+  default). Failed logins are throttled per user name and address.
+- Only with a valid licence. The formats follow the manufacturers' documentation; please
+  check on your phone model.
+
+**LDAP server for desk phones.** Every desk phone can search an LDAP directory — and look
+up incoming numbers in it. AstCDR brings its own read-only LDAP server for that, in the
+`cdrj-ldap` container (part of the compose file; it idles until switched on). Set it up
+under **Admin → Phone books → LDAP server for phones**:
+
+- **Credentials:** the same as for the phone book download above — user `global` with
+  the global password, or a user's phone book login and password (*Admin → Users*). The
+  phone may send the plain name or `uid=<name>,dc=astcdr`. What a phone finds follows the
+  same ticks (global sources and/or the user's own book). Anonymous access only gets the
+  root entry.
+- **Ports** (default **3389** LDAP, **3636** LDAPS) are ports of the machine (host
+  network). **Unencrypted LDAP** is only accepted from the **allowed networks** (default:
+  private ranges and the machine itself) — user and password travel in clear text.
+- **Encryption — recommended: let your reverse proxy do it.** Proxies terminate LDAPS
+  like HTTPS and forward plain LDAP; your valid certificate then applies and LDAPS stays
+  off in AstCDR. HAProxy example (TCP mode):
+
+  ```
+  frontend ldaps
+      bind :636 ssl crt /etc/haproxy/certs/calls.example.com.pem
+      mode tcp
+      default_backend astcdr_ldap
+  backend astcdr_ldap
+      mode tcp
+      server astcdr 127.0.0.1:3389
+  ```
+
+  Traefik (TCP router with TLS) and nginx (`stream` with `ssl`) work the same way. A proxy
+  on the same machine connects from `127.0.0.1`, which is in the default allowed networks.
+- **Without such a proxy:** switch on **LDAPS** in AstCDR and either **generate a
+  certificate** (self-signed, 10 years, for the host name of `app.base_url`) or **upload
+  your own** (PEM certificate, chain allowed, plus the unencrypted private key). Phones
+  with a setting like *only accept trusted certificates* need it switched off or the
+  certificate installed as trusted — **Download certificate** gives you the file. The key
+  is stored encrypted (key derived from `app.secret_key`). StartTLS is not offered.
+- **On the phone** (the card shows these values with copy buttons — with the global
+  credentials; a user's page shows the same block with *their* login and password while
+  the LDAP server is on): server = your host,
+  port, base DN `dc=astcdr`, user and password as above, name filter
+  `(|(cn=%)(sn=%)(givenName=%)(o=%))`, number filter
+  `(|(telephoneNumber=%)(mobile=%)(homePhone=%))`, name attribute `cn`, number attributes
+  `telephoneNumber mobile homePhone`. Contacts appear with `cn`/`displayName` (following
+  the *name order* setting), `sn`, `givenName`, `o`, and the numbers in the chosen number
+  format.
+- **Name search finds the start of every word:** phones search “begins with” (`cn=amv*`);
+  AstCDR also matches it at the start of any word, so `amv` finds *Rehwinkel (AMV), Arne*
+  too. Phones that send the input without `*` (e.g. Auerswald: `cn=re`) get the same
+  “begins with” search on names — no need to change the filter on the phone.
+- **Numbers are matched in any notation:** a search for `0221 4710123`, `+492214710123` or
+  `4710123` (without area code) finds the same contact — also when the phone only asks
+  for `telephoneNumber`.
+- **Protection:** connection limits overall and per address, idle timeout, at most three
+  failed logins per connection and the usual throttling of failed logins. Results are
+  capped at 1000 per search (paged searches are supported).
+- The card shows whether the service is running and which ports are open. Log:
+  `docker compose logs -f cdrj-ldap`. If a phone finds nothing, tick *Log search
+  requests*: every search then shows up there with the phone's filter and the number of
+  hits (switch it off again afterwards — phones search on every key press). Only with a
+  valid licence.
 
 ## `ui` — appearance & behavior
 

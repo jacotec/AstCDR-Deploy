@@ -7,6 +7,7 @@ docker compose ps
 docker compose logs -f cdrj-ingest      # data import
 docker compose logs -f cdrj-web         # web app / login
 docker compose logs -f cdrj-ami         # codec capture & operator panel (only if enabled)
+docker compose logs -f cdrj-ldap        # LDAP server for desk phones (only if enabled)
 ```
 
 ---

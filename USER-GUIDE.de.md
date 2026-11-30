@@ -479,7 +479,10 @@ Rechtenamen in *kursiv* beziehen sich auf die [Rechtetabelle](#rechte).
   Voicemail** einer solchen Box ist (Ansage oder Aufsprechen — Asterisk unterscheidet das
   nicht) oder jemand **die Mailbox abhört**, zeigt die Kachel der Box das als Zeile mit dem
   Anrufer und der Dauer (bis zu zwei Sekunden verzögert: Asterisk meldet das nur auf
-  Nachfrage). Ein **eingehendes Fax** erscheint genauso auf der Kachel der Nebenstelle des
+  Nachfrage). Genauso bei einer normalen Nebenstelle, deren Anrufer auf ihrer **Mailbox**
+  gelandet ist: Die Zeile bleibt mit einem kleinen **Briefumschlag** vor der Nummer stehen,
+  die Nebenstelle zeigt aber **frei** — das Telefon ist ja nicht belegt (wie die BLF-Taste
+  am Telefon). Ein **eingehendes Fax** erscheint genauso auf der Kachel der Nebenstelle des
   Fax-Empfängers.
 - Jede Kachel hat Platz für **zwei Zeilen** (Gespräche), damit das Raster nicht springt,
   wenn Gespräche kommen und gehen; ein drittes Gespräch erscheint als **+1** im Kachelkopf.
@@ -579,8 +582,8 @@ Knöpfe wirken nur auf diesen Teilnehmer.
 Neben der Werkzeugleiste: das Suchfeld, die Sortierung (Nummer / Name), **Normal / Kompakt**
 (kleinere Kacheln, damit eine Zentrale mehr Nebenstellen auf einmal sieht; wird pro Benutzer
 gemerkt), die **Glocke** ([Benachrichtigungen](#benachrichtigungen)) und **?** (Legende: die
-Farben von Kacheln und Punkten — rund = eine Person, eckig = gehalten oder eine Maschine wie
-Voicemail oder Fax — und die Tastenkürzel).
+Farben von Kacheln und Punkten — rund = eine Person, eckig = gehalten oder ein Fax,
+Briefumschlag = ein Anrufer in der Mailbox — und die Tastenkürzel).
 
 ### Wählen und Annehmen
 
@@ -801,10 +804,13 @@ von einem Admin unter [Admin → Telefonbücher](#telefonbücher).*
 
 Die **Glocke** in der Werkzeugleiste legt fest, welche Ereignisse als Desktop-Benachrichtigung
 erscheinen (Windows-Infobereich, macOS-Mitteilungszentrale): *Anruf an meinen
-Nebenstellen*, *Anruf an anderen Nebenstellen (heranholbar)* (nur mit dem Recht *Heranholen
-(Pickup)*), *Nicht angenommener Anruf an meinen Nebenstellen*, *Neue Voicemail in meinen
-Boxen*, *Anrufer wartet in einer meiner Queues* — und ob eine Benachrichtigung *stehen
-bleibt, bis ich sie wegklicke*. **Benachrichtigungen erlauben** fragt den Browser einmalig
+Nebenstellen*, *Externer Anruf an anderen Nebenstellen (heranholbar)* und *Interner Anruf an
+anderen Nebenstellen (heranholbar)* (beide nur mit dem Recht *Heranholen (Pickup)*), *Nicht
+angenommener Anruf an meinen Nebenstellen*, *Neue Voicemail in meinen Boxen*, *Anrufer
+wartet in einer meiner Queues* — und ob eine Benachrichtigung *stehen bleibt, bis ich sie
+wegklicke*. Klingelt ein Anruf an mehreren Nebenstellen zugleich (Queue, Rufgruppe), gibt es
+**eine** Benachrichtigung („Klingelt bei 3 Nebenstellen — heranholen?", die Nebenstellen im
+Text); klingelt er auch bei einer der eigenen, nur *Anruf an meinen Nebenstellen*. **Benachrichtigungen erlauben** fragt den Browser einmalig
 um Erlaubnis; **Test-Benachrichtigung** zeigt sofort eine. Benachrichtigungen erscheinen,
 solange AstCDR geöffnet ist (Browser-Tab oder installierte App) und sein Fenster nicht im
 Vordergrund steht; ein Klick darauf holt das Panel nach vorn (bei Voicemail öffnet er die
@@ -972,7 +978,10 @@ Nebenstellen** zuzuweisen — auch virtuelle wie eine Voicemail-Box. Ein Benutze
 eigene Anrufe* und ohne Nebenstelle sieht keine Anrufe. Unter **Queues im Journal** weist du
 Queues zu, deren Anrufe der Benutzer mit dem Recht *Journal: Anrufe meiner Queues* sieht —
 praktisch bei mehrstufigen Queues; die Queues, in denen eine seiner Nebenstellen Mitglied ist,
-stehen dort ebenfalls und brauchen keine Zuweisung. **Benutzer löschen** entfernt das
+stehen dort ebenfalls und brauchen keine Zuweisung. Unter **Telefonbuch-Zugangsdaten**
+gibst du den Telefonen des Benutzers Zugriff auf die globalen Telefonbücher und/oder sein
+eigenes Adressbuch; die Seite zeigt dann Benutzername, Passwort und die Adressen, die am
+Telefon einzutragen sind. **Benutzer löschen** entfernt das
 Konto samt Nebenstellen und persönlichen Einstellungen; entferne einen SSO-Benutzer zuerst in
 deinem Identity-Provider, sonst legt die nächste Anmeldung das Konto neu an. Dein eigenes
 Konto kannst du nicht löschen. Löschen meldet den Benutzer sofort ab.
@@ -1042,7 +1051,9 @@ In der Reihenfolge der Rollenseite. *L* = nur lizenzierte Version.
   mit Adresse und vorgeschlagener Telefonart; **Übernehmen** füllt einen Eintrag aus, du
   ergänzt das Token oder Passwort (Augen-Knopf zum Anzeigen). Telefonarten: *Yealink (über
   die Telefonanlage)* (nichts einzutragen), *Auerswald COMfortel D-Serie* (Adresse + Token)
-  und *Auerswald COMfortel 1400/2600/3600 IP* (Adresse + Web-Login; nur Annehmen).
+  *Auerswald COMfortel 1400/2600/3600 IP* (Adresse + Web-Login; nur Annehmen) und
+  *SIP-NOTIFY talk/hold* (z. B. Groundwire, Poly — auch für Geräte, die AstCDR nicht
+  kennt; das Gerät wird an einem Teil seines User-Agents erkannt).
   Einstellungen am Telefon: [CONFIGURATION.md → Phone control](CONFIGURATION.md#phone-control-answer-and-hold-from-the-panel-licensed-version).
 - **Konferenzräume zum Überführen** — *Von Raum* / *Bis Raum*: die FreePBX-Konferenzräume,
   die *In Konferenz überführen* nutzen darf (leer = Knopf aus).
@@ -1056,8 +1067,14 @@ ihrer Kontaktzahl oder dem letzten Fehler und **Jetzt abgleichen**. Ebenfalls hi
 **CallerID Superfecta**, das die Namen aus den Telefonbüchern auf den Displays der Telefone
 anzeigt, und **Namen in die Allowlist schreiben**, das den Nummern, die FreePBX automatisch
 in seine Allowlist aufnimmt („automatically added“), den Namen aus einem Telefonbuch oder
-vom letzten eingehenden Anruf gibt. Feld für Feld:
-[CONFIGURATION.md → Phone books](CONFIGURATION.md#phone-books-licensed-version).
+vom letzten eingehenden Anruf gibt. **Telefonbuch für Telefone** stellt die angehakten
+Quellen als Datei für Telefone von Yealink, Fanvil, Htek, Grandstream, Snom und Gigaset
+bereit — und als **CardDAV**-Adressbuch (nur lesend) für Smartphones und Mail-Programme —
+mit eigenem Benutzer und Passwort und der fertigen Adresse je Hersteller. Der
+**LDAP-Server für Telefone** liefert dieselben Telefonbücher per LDAP oder LDAPS an
+Tischtelefone jedes Herstellers — mit denselben Zugangsdaten, einem hier erzeugten oder
+hochgeladenen Zertifikat (oder TLS am Reverse-Proxy) und den Werten zum Eintragen am
+Telefon. Feld für Feld: [CONFIGURATION.md → Phone books](CONFIGURATION.md#phone-books-licensed-version).
 
 ### Kurzwahlen
 

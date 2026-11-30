@@ -117,5 +117,21 @@ services:
       cdrj-postgres:
         condition: service_healthy
 
+  # LDAP server for desk phones (optional, licensed). Idles until it is switched on under
+  # Admin -> Phone books. Host mode: the ports set there (default 3389 LDAP, 3636 LDAPS)
+  # are ports of this machine. See CONFIGURATION.md -> Phone books.
+  cdrj-ldap:
+    image: ${CDRJ_IMAGE:-ghcr.io/jacotec/astcdr:latest}
+    restart: unless-stopped
+    network_mode: host
+    command: ["python", "-m", "app.ldapsrv"]
+    env_file: [.env]
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./license:/app/license:ro   # license folder (the LDAP server is a licensed feature)
+    depends_on:
+      cdrj-postgres:
+        condition: service_healthy
+
 volumes:
   pgdata: {}
