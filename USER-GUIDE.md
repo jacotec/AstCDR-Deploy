@@ -18,7 +18,7 @@ guide uses the English labels.
 
 ## Views
 
-The header has a **view switcher** with up to four views:
+The header has a **view switcher** with up to five views:
 
 - **Panel** — the [operator panel](#operator-panel): the PBX live, and operating calls
   (licensed version, right *Open panel*).
@@ -26,6 +26,8 @@ The header has a **view switcher** with up to four views:
 - **Costs** — the [cost analysis](#cost-analysis) of your billed calls (right *See costs*).
 - **Statistics** — [call statistics](#statistics): volume, heatmap, queues, per
   extension and more (right *Statistics*).
+- **Phone book** — the [phone book maintained in AstCDR](#phone-book) (licensed version,
+  right *Edit AstCDR phone book*).
 
 In List, Costs and Statistics the **filter row is identical**, and your current filter
 (date range, trunks, search …) **carries over** when you switch — filter once, look at it
@@ -177,7 +179,7 @@ Each row is one logical call (all its legs folded together).
 | **Involved** | The internal extensions that took part. |
 | **Ring** | Time until answer. |
 | **Talk** | Conversation length. |
-| **Hung up** | Who ended the call: an internal extension, or the external party — shown as *Caller* on inbound calls and *Callee* on outbound calls. |
+| **Hung up** | Who ended the call: an internal extension, or the external party — shown as *Caller* on inbound calls and *Callee* on outbound calls. *System* means the phone system ended it, e.g. after the voicemail recording or an announcement; *—* means it cannot be told from the data. |
 | **Rec** | A red dot if a recording exists for the call (hollow: all of them were deleted). With a recordings right (licensed version) click it to open the call's recordings in a sidebar — play, download, delete. |
 | **Codecs** | Only with codec capture enabled (see [CONFIGURATION.md](CONFIGURATION.md#ami--codec--media-capture-optional)): the codecs of the call, e.g. *G.722 ↔ Opus*, with **⚠** when Asterisk had to transcode between them. Details are in the call's expanded view. |
 | **Cost / Real cost / Zone / Quota** | Estimated cost of the call's billed **outbound leg(s)** — a normal outbound call, or an inbound call forwarded out to an external number — if a tariff file is configured (see [COSTS.md](COSTS.md)). *Real cost* applies free minutes; *Quota* is the free minutes left this month. |
@@ -438,6 +440,52 @@ The **printer** button exports the statistics for the current filter:
 
 ---
 
+## Phone book
+
+*Licensed version, right* Edit AstCDR phone book. *The menu item **Phone book** (right of
+Statistics) opens the phone book that is maintained in AstCDR itself — for anyone without
+a Nextcloud or Active Directory, or for numbers that belong nowhere else.*
+
+- **The list** shows every entry with name, company, numbers and groups; a small note
+  symbol marks entries with a note. Search by name, company or number (any notation),
+  filter by group (or *Without group*), sort by last or first name.
+- **New entry** / click an entry: first name, last name, company, and one number each for
+  **work**, **mobile**, **home** and **other**, plus **groups** and a **note**. A name or
+  a company and at least one number are required. Numbers may be written any way
+  (`0221/123 45`, `+49 (0) 221 12345`); the list shows them in the format set under
+  [Phone books](#phone-books). Two numbers in one field (`0221 12345 / 0171 9876543`)
+  become two numbers. The **note** stays in AstCDR — it never goes to a phone. If a number
+  is already listed for another entry, a hint names it after saving.
+- **Groups** sort the entries — an entry can be in several. A group marked **private**
+  keeps its names to those who may see it: everyone else (and CallerID Superfecta and the
+  allowlist) gets no name from it. If another phone book knows the same number, its name
+  is shown as usual. An entry is only private when *all* its groups are. Deleting a group
+  keeps its entries. Working without groups is fine too.
+- **Who sees what** is set by the admin: under [Phone books](#phone-books) what is shared
+  for everyone, on a user's page what that user sees in addition or instead. Shared entries appear in
+  the panel's contacts sidebar and on the phones (XML, LDAP, CardDAV) of users with *See
+  global phone books*. Names of entries that are not private are resolved everywhere.
+- **Import:** vCard (`.vcf`) from a phone, Google, Nextcloud, SOGo or Thunderbird; LDIF
+  (`.ldif`) from Thunderbird, SOGo or a directory server; CSV from Outlook, Google, Excel
+  or the FreePBX Contact Manager (header row as exported by them). You first get a
+  preview; entries already in the book (same name and a shared number) are skipped.
+  Optionally all imported entries go into one group, and *Empty the book first* restores
+  a backup.
+- **Export:** *CSV (backup)* with groups and notes — re-importable 1:1 and readable by
+  Excel and Outlook — or *vCard* for other programs.
+- **Straight from a call:** click the external number of a call in the journal or in the
+  panel (a call on a tile, a trunk or queue line, a number in the contacts sidebar) and
+  choose **Add to phone book** — or **Edit in phone book (name)** if the number is already
+  in it. The dialog shows the number and where the name suggestion comes from: another
+  phone book that knows the number (its first name, last name and company are taken over
+  as they are) or else the transmitted caller name, split sensibly (`Miller, Peter`, a
+  company such as `ACME Ltd`, titles such as `Dr.`). Choose **New entry** or **To an
+  existing entry** (search, pick, done), and which field the number goes into — mobile
+  numbers are pre-selected as *Mobile*. If the chosen field is already filled, choose
+  **Replace** or **Add (keep both)**. The journal shows the new name right away.
+
+---
+
 ## Operator panel
 
 *Licensed version, right **Open panel**, set up as in
@@ -583,7 +631,8 @@ the keyboard shortcuts).
 - **Numbers in the journal:** with the panel and the right *Dial*, numbers in the journal
   are underlined — click one for *Call this number*. With the right *Add own speed dials*,
   the external number of a call also offers *Save as speed dial* (name and *Dial directly*
-  as in the panel).
+  as in the panel). With the right *Edit AstCDR phone book* it offers
+  [*Add to phone book*](#phone-book) — also without the panel.
 
 ### Clicking tiles and calls
 
@@ -752,6 +801,8 @@ the [audit log](#audit-log).
 - **Your own address book:** on your [account page](#your-account) you can connect one
   CardDAV address book (e.g. from your Nextcloud, with an app password). Only you see its
   contacts; they win over the global phone books.
+- The [AstCDR phone book](#phone-book) appears here with the badge *AstCDR* — the parts
+  shared for everyone and those shared for you.
 
 ### Notifications
 
@@ -832,7 +883,10 @@ With the right *Add/see own phone book* (licensed version) you can connect **one
 address book of your own — URL, user and password / app password (Nextcloud:
 `https://<cloud>/remote.php/dav/addressbooks/users/<user>/<book>/`). Only you see its
 contacts, and they take precedence over the global phone books. It is synced in the
-background; the page shows the contact count or the last error.
+background (every 15 minutes by default); **Sync now** fetches it immediately, e.g. after
+you added contacts. The page shows the contact count or the last error. An admin can also
+set it up for you on your user page — and share its names system-wide; the page then says
+so.
 
 ### This device
 
@@ -857,8 +911,9 @@ shows only once. An admin can view and change your list too.
 
 Users with at least one admin right get a **gear** icon in the header. It opens the first
 admin area they may use; tabs at the top switch between **Settings**, **Users & roles**,
-**Extensions**, **Phone books**, **Speed dials** and **Audit log** — each tab only with its
-right (*Settings* for Settings, Extensions, Phone books and Speed dials). **Back** on these pages (and on your
+**Extensions**, **Phone books**, **Speed dials**, **Audit log** and **Backup** — each tab only
+with its right (*Settings* for Settings, Extensions, Phone books and Speed dials; Backup for
+superadmins only). **Back** on these pages (and on your
 account page) returns to the page you came from — journal, panel, statistics or costs.
 
 ### Settings
@@ -927,8 +982,19 @@ no calls. Under **Queues in the journal** you assign queues whose calls the user
 the right *Journal: calls of my queues* — handy for multi-level queues; the queues one of
 their extensions is a member of are listed there too and need no assignment. Under
 **Phone book credentials** you give the user's phones access to the global phone books
-and/or their own address book; the page then shows user name, password and the addresses
-to enter on the phone. **Delete user** removes the account with its extensions and personal settings;
+(LDAP, CardDAV, Contact Manager), the AstCDR phone book (exactly what the user sees, see
+below) and/or their own address book; the page then shows user name, password and the
+addresses to enter on the phone. Under **User's own address book** you set up the user's CardDAV
+address book (e.g. from your groupware) — also for users without the right *Add/see own
+phone book*; the password is never shown, leave it empty to keep it. Without that right the
+book still goes to the user's phones, but not into their panel and journal. **Sync now**
+fetches the book immediately and shows the result. Untick
+**Private** to have its names resolved system-wide (for everyone, Superfecta and the
+allowlist, after all global phone books); only an admin can change this. Under **AstCDR phone book** you choose what the user sees of the
+[phone book](#phone-book): *As for everyone*, *As for everyone, plus* some groups, *Only*
+some groups (replaces what is shared for everyone, for this user alone), or *Nothing* — in
+the contacts sidebar, for names of private entries and, with the tick *Provide AstCDR
+phone book*, on their phones. **Delete user** removes the account with its extensions and personal settings;
 remove an SSO user from your identity provider first, otherwise the next sign-in creates
 the account again. You cannot delete your own account. Deleting signs the user out at once.
 
@@ -1004,7 +1070,9 @@ In the order of the role page. *L* = licensed version only.
 ### Phone books
 
 *Right Settings, licensed version.* The global phone books: country and area code (to make
-numbers comparable), the sync interval, and the sources **LDAP**, **CardDAV** and **FreePBX
+numbers comparable), the sync interval, the **AstCDR phone book** (what of the
+[phone book](#phone-book) is shared for everyone: all groups, a selection — optionally with
+entries without a group — or nothing), and the sources **LDAP**, **CardDAV** and **FreePBX
 Contact Manager** — each with **Test connection**, its contact count or last error, and
 **Sync now**. Also here: **CallerID Superfecta**, which shows the names from the phone
 books on the phones' displays, and **Write names into the allowlist**, which gives the
@@ -1047,6 +1115,29 @@ sign-ins** (the entered name, never the password) — and every action in the pa
 transfers, pickups, listening in, voicemail and recordings (play, download, delete, start,
 stop), DND / follow-me, queue and conference control, phone control. Filter by action at the
 top. Entries older than one year are removed.
+
+### Backup
+
+*Superadmins only.* Back up the whole instance into one encrypted file — database, the
+configuration files, `.env` and the licence — on demand (*Back up now*) or automatically
+(daily or weekly, at a chosen time, keeping the last N). Choose *Complete* (with call data)
+or *Configuration only*. The password is required (at least 12 characters); without it a
+backup cannot be opened. The file is a ZIP with AES-256 — in an emergency 7-Zip opens it
+with the password, too.
+The page lists the backups in the folder `backups/` for download, restore and delete.
+**Restore** replaces the database with the backup's and signs everybody out; the files on
+the host (`config.yaml`, `.env` …) stay as they are.
+
+**On a new host, or after a total loss**, the order is:
+
+1. Get the AstCDR files as for a new installation and create the folder `backups/`.
+2. Take `config.yaml`, `costs.yaml`, `.env` and the licence out of the backup — with a
+   command, or simply with 7-Zip and the password (folder `files/` in the archive).
+3. Start AstCDR.
+4. Sign in with the emergency account from `config.yaml`.
+5. *Admin → Backup → Restore* with the backup file and its password.
+
+The exact commands: [INSTALL.md → Install from a backup](INSTALL.md#install-from-a-backup).
 
 ---
 

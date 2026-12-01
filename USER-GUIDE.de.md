@@ -18,7 +18,7 @@ Dieses Handbuch verwendet die deutschen Bezeichnungen.
 
 ## Ansichten
 
-Die Kopfzeile hat einen **Ansichts-Umschalter** mit bis zu vier Ansichten:
+Die Kopfzeile hat einen **Ansichts-Umschalter** mit bis zu fünf Ansichten:
 
 - **Panel** — das [Operator-Panel](#operator-panel): die Telefonanlage live, und Gespräche
   bedienen (lizenzierte Version, Recht *Panel öffnen*).
@@ -27,6 +27,8 @@ Die Kopfzeile hat einen **Ansichts-Umschalter** mit bis zu vier Ansichten:
   *Kosten sehen*).
 - **Statistik** — die [Anrufstatistik](#statistik): Volumen, Heatmap, Warteschlangen, pro
   Nebenstelle und mehr (Recht *Statistik*).
+- **Telefonbuch** — das [in AstCDR gepflegte Telefonbuch](#telefonbuch) (lizenzierte
+  Version, Recht *AstCDR-Telefonbuch bearbeiten*).
 
 In Liste, Kosten und Statistik ist die **Filterzeile identisch**, und dein aktueller Filter
 (Zeitraum, Ämter, Suche …) **wandert beim Umschalten mit** — einmal filtern, dreimal
@@ -183,7 +185,7 @@ Jede Zeile ist ein logischer Anruf (alle seine Beine zusammengefaltet).
 | **Beteiligt** | Die internen Nebenstellen, die beteiligt waren. |
 | **Ruf** | Zeit bis zur Annahme. |
 | **Gespräch** | Gesprächsdauer. |
-| **Auflegen** | Wer den Anruf beendet hat: eine interne Nebenstelle oder die externe Seite — bei eingehenden Anrufen als *Anrufer*, bei abgehenden als *Angerufener* angezeigt. |
+| **Auflegen** | Wer den Anruf beendet hat: eine interne Nebenstelle oder die externe Seite — bei eingehenden Anrufen als *Anrufer*, bei abgehenden als *Angerufener* angezeigt. *System* heißt: die Telefonanlage hat ihn beendet, z. B. nach der Voicemail-Aufnahme oder einer Ansage; *—* heißt: aus den Daten nicht erkennbar. |
 | **Aufz.** | Ein roter Punkt, wenn es eine Aufnahme zum Anruf gibt (hohl: alle wurden gelöscht). Mit einem Aufnahme-Recht (lizenzierte Version) öffnet ein Klick die Aufnahmen des Anrufs in einer Seitenleiste — abspielen, herunterladen, löschen. |
 | **Codecs** | Nur mit eingeschalteter Codec-Erfassung (siehe [CONFIGURATION.md](CONFIGURATION.md#ami--codec--media-capture-optional)): die Codecs des Anrufs, z. B. *G.722 ↔ Opus*, mit **⚠**, wenn Asterisk zwischen ihnen transkodieren musste. Details stehen in der aufgeklappten Ansicht des Anrufs. |
 | **Kosten / Kosten real / Zone / Kontingent** | Geschätzte Kosten der abgerechneten **abgehenden Beine** des Anrufs — ein normaler abgehender Anruf oder ein eingehender, der nach extern weitergeleitet wurde —, sofern eine Tarifdatei konfiguriert ist (siehe [COSTS.md](COSTS.md)). *Kosten real* berücksichtigt Freiminuten; *Kontingent* sind die in diesem Monat verbleibenden Freiminuten. |
@@ -458,6 +460,58 @@ Der **Drucker**-Knopf exportiert die Statistik für den aktuellen Filter:
 
 ---
 
+## Telefonbuch
+
+*Lizenzierte Version, Recht* AstCDR-Telefonbuch bearbeiten. *Der Menüpunkt **Telefonbuch**
+(rechts neben Statistik) öffnet das Telefonbuch, das in AstCDR selbst gepflegt wird — für
+alle ohne Nextcloud oder Active Directory oder für Nummern, die sonst nirgends hingehören.*
+
+- **Die Liste** zeigt jeden Eintrag mit Name, Firma, Nummern und Gruppen; ein kleines
+  Notiz-Symbol markiert Einträge mit Notiz. Suche nach Name, Firma oder Nummer (jede
+  Schreibweise), Filter nach Gruppe (oder *Ohne Gruppe*), Sortierung nach Nach- oder
+  Vorname.
+- **Neuer Eintrag** / Klick auf einen Eintrag: Vorname, Nachname, Firma und je eine Nummer
+  **Geschäftlich**, **Mobil**, **Privat** und **Sonstige**, dazu **Gruppen** und eine
+  **Notiz**. Nötig sind ein Name oder eine Firma und mindestens eine Nummer. Nummern dürfen
+  beliebig geschrieben sein (`0221/123 45`, `+49 (0) 221 12345`); die Liste zeigt sie im
+  Format, das unter [Telefonbücher](#telefonbücher) eingestellt ist. Zwei Nummern in einem
+  Feld (`0221 12345 / 0171 9876543`) werden zu zwei Nummern. Die **Notiz** bleibt in
+  AstCDR — sie geht nie an ein Telefon. Steht eine Nummer schon bei einem anderen Eintrag,
+  nennt ein Hinweis ihn nach dem Speichern.
+- **Gruppen** ordnen die Einträge — ein Eintrag kann in mehreren stehen. Eine Gruppe mit
+  **privat** gibt ihre Namen nur an die, die sie sehen dürfen: alle anderen (und CallerID
+  Superfecta und die Allowlist) bekommen von ihr keinen Namen. Kennt ein anderes
+  Telefonbuch dieselbe Nummer, erscheint dessen Name wie gewohnt. Ein Eintrag ist nur privat,
+  wenn *alle* seine Gruppen privat sind. Eine Gruppe zu löschen behält ihre Einträge. Ganz
+  ohne Gruppen geht es auch.
+- **Wer was sieht,** legt der Admin fest: unter [Telefonbücher](#telefonbücher), was für
+  alle freigegeben ist, auf der Seite eines Benutzers, was dieser zusätzlich oder
+  stattdessen sieht.
+  Freigegebene Einträge erscheinen in der Kontakt-Seitenleiste des Panels und auf den
+  Telefonen (XML, LDAP, CardDAV) der Benutzer mit *Globale Telefonbücher sehen*. Namen nicht
+  privater Einträge werden überall aufgelöst.
+- **Import:** vCard (`.vcf`) aus Handy, Google, Nextcloud, SOGo oder Thunderbird; LDIF
+  (`.ldif`) aus Thunderbird, SOGo oder einem Verzeichnisdienst; CSV aus Outlook, Google,
+  Excel oder dem FreePBX Contact Manager (mit Kopfzeile, wie sie sie exportieren). Erst
+  kommt eine Vorschau; Einträge, die schon im Buch stehen (gleicher Name und eine gleiche
+  Nummer), werden übersprungen. Auf Wunsch landen alle importierten Einträge in einer
+  Gruppe, und *Buch vorher leeren* stellt eine Sicherung wieder her.
+- **Export:** *CSV (Sicherung)* mit Gruppen und Notizen — 1:1 wieder importierbar und von
+  Excel und Outlook lesbar — oder *vCard* für andere Programme.
+- **Direkt aus einem Anruf:** Klick im Journal oder im Panel auf die externe Nummer eines
+  Anrufs (ein Gespräch auf einer Kachel, eine Amts- oder Queue-Leitung, eine Nummer in der
+  Kontakt-Seitenleiste) und wähle **Zum Telefonbuch hinzufügen** — oder **Im Telefonbuch
+  bearbeiten (Name)**, wenn die Nummer schon drinsteht. Der Dialog zeigt die Nummer und,
+  woher der Namensvorschlag stammt: aus einem anderen Telefonbuch, das die Nummer kennt
+  (Vorname, Nachname und Firma werden unverändert übernommen), sonst aus dem übermittelten
+  Anrufernamen, sinnvoll zerlegt (`Müller, Peter`, eine Firma wie `ACME GmbH`, Titel wie
+  `Dr.`). Wähle **Neuer Eintrag** oder **Zu bestehendem Eintrag** (suchen, anklicken,
+  fertig) und das Feld für die Nummer — Handynummern sind als *Mobil* vorgewählt. Ist das
+  gewählte Feld schon belegt, wähle **Ersetzen** oder **Dazu (beide behalten)**. Das
+  Journal zeigt den neuen Namen sofort.
+
+---
+
 ## Operator-Panel
 
 *Lizenzierte Version, Recht **Panel öffnen**, eingerichtet wie in
@@ -614,7 +668,8 @@ Briefumschlag = ein Anrufer in der Mailbox — und die Tastenkürzel).
 - **Nummern im Journal:** Mit Panel und dem Recht *Wählen* sind Nummern im Journal
   unterstrichen — ein Klick bietet *Diese Nummer anrufen*. Mit dem Recht *Eigene Kurzwahlen
   anlegen* bietet die externe Nummer eines Anrufs außerdem *Als Kurzwahl speichern* (Name und
-  *Direkt wählen* wie im Panel).
+  *Direkt wählen* wie im Panel). Mit dem Recht *AstCDR-Telefonbuch bearbeiten* bietet sie
+  [*Zum Telefonbuch hinzufügen*](#telefonbuch) — auch ohne Panel.
 
 ### Kacheln und Gespräche anklicken
 
@@ -799,6 +854,8 @@ von einem Admin unter [Admin → Telefonbücher](#telefonbücher).*
 - **Dein eigenes Adressbuch:** Auf deiner [Kontoseite](#dein-konto) kannst du ein
   CardDAV-Adressbuch einbinden (z. B. aus deiner Nextcloud, mit App-Passwort). Seine
   Kontakte siehst nur du; sie gehen den globalen Telefonbüchern vor.
+- Das [AstCDR-Telefonbuch](#telefonbuch) erscheint hier mit dem Etikett *AstCDR* — was für
+  alle freigegeben ist und was für dich zusätzlich.
 
 ### Benachrichtigungen
 
@@ -884,7 +941,10 @@ Mit dem Recht *Eigene Telefonbücher anlegen/sehen* (lizenzierte Version) kannst
 eigenes CardDAV-Adressbuch einbinden — URL, Benutzer und Passwort / App-Passwort
 (Nextcloud: `https://<cloud>/remote.php/dav/addressbooks/users/<user>/<book>/`). Seine
 Kontakte siehst nur du, und sie gehen den globalen Telefonbüchern vor. Es wird im
-Hintergrund abgeglichen; die Seite zeigt die Zahl der Kontakte oder den letzten Fehler.
+Hintergrund abgeglichen (standardmäßig alle 15 Minuten); **Jetzt abgleichen** holt es
+sofort, etwa nachdem du Kontakte angelegt hast. Die Seite zeigt die Zahl der Kontakte oder
+den letzten Fehler. Ein Admin kann es dir auch auf deiner Benutzerseite einrichten — und
+seine Namen anlagenweit freigeben; die Seite weist dann darauf hin.
 
 ### Dieses Gerät
 
@@ -910,8 +970,9 @@ ist, erscheint nur einmal. Auch ein Admin kann deine Liste einsehen und ändern.
 Benutzer mit mindestens einem Admin-Recht bekommen ein **Zahnrad**-Symbol in der Kopfzeile.
 Es öffnet den ersten Verwaltungsbereich, den sie nutzen dürfen; Reiter oben wechseln
 zwischen **Einstellungen**, **Benutzer & Rollen**, **Nebenstellen**, **Telefonbücher**,
-**Kurzwahlen** und **Protokoll** — jeder Reiter nur mit seinem Recht (*Einstellungen* für
-Einstellungen, Nebenstellen, Telefonbücher und Kurzwahlen). **Zurück** bringt dich auf diesen Seiten (und auf deiner
+**Kurzwahlen**, **Protokoll** und **Datensicherung** — jeder Reiter nur mit seinem Recht
+(*Einstellungen* für Einstellungen, Nebenstellen, Telefonbücher und Kurzwahlen;
+Datensicherung nur für Superadmins). **Zurück** bringt dich auf diesen Seiten (und auf deiner
 Kontoseite) zur Seite, von der du kamst — Journal, Panel, Statistik oder Kosten.
 
 ### Einstellungen
@@ -979,9 +1040,20 @@ eigene Anrufe* und ohne Nebenstelle sieht keine Anrufe. Unter **Queues im Journa
 Queues zu, deren Anrufe der Benutzer mit dem Recht *Journal: Anrufe meiner Queues* sieht —
 praktisch bei mehrstufigen Queues; die Queues, in denen eine seiner Nebenstellen Mitglied ist,
 stehen dort ebenfalls und brauchen keine Zuweisung. Unter **Telefonbuch-Zugangsdaten**
-gibst du den Telefonen des Benutzers Zugriff auf die globalen Telefonbücher und/oder sein
-eigenes Adressbuch; die Seite zeigt dann Benutzername, Passwort und die Adressen, die am
-Telefon einzutragen sind. **Benutzer löschen** entfernt das
+gibst du den Telefonen des Benutzers Zugriff auf die globalen Telefonbücher (LDAP, CardDAV,
+Contact Manager), das AstCDR-Telefonbuch (genau das, was der Benutzer sieht, siehe unten)
+und/oder sein eigenes Adressbuch; die Seite zeigt dann Benutzername, Passwort und die
+Adressen, die am Telefon einzutragen sind. Unter **Eigenes Adressbuch des Benutzers** richtest du sein
+CardDAV-Adressbuch ein (z. B. aus der Groupware) — auch für Benutzer ohne das Recht *Eigene
+Telefonbücher anlegen/sehen*; das Passwort wird nie angezeigt, leer lassen behält es. Ohne
+das Recht geht das Buch trotzdem auf seine Telefone, aber nicht in sein Panel und Journal.
+**Jetzt abgleichen** holt das Buch sofort und zeigt das Ergebnis. Ohne den Haken **Privat** werden seine Namen anlagenweit aufgelöst (für alle, Superfecta und
+die Allowlist, nach allen globalen Telefonbüchern); das kann nur ein Admin ändern.
+Unter **AstCDR-Telefonbuch** wählst du, was der Benutzer vom
+[Telefonbuch](#telefonbuch) sieht: *Wie für alle*, *Wie für alle, zusätzlich* einige
+Gruppen, *Nur* einige Gruppen (ersetzt die Freigabe für alle, nur für diesen Benutzer) oder
+*Nichts* — in der Kontakt-Seitenleiste, bei den Namen privater Einträge und, mit dem Haken
+*AstCDR-Telefonbuch bereitstellen*, auf seinen Telefonen. **Benutzer löschen** entfernt das
 Konto samt Nebenstellen und persönlichen Einstellungen; entferne einen SSO-Benutzer zuerst in
 deinem Identity-Provider, sonst legt die nächste Anmeldung das Konto neu an. Dein eigenes
 Konto kannst du nicht löschen. Löschen meldet den Benutzer sofort ab.
@@ -1061,8 +1133,10 @@ In der Reihenfolge der Rollenseite. *L* = nur lizenzierte Version.
 ### Telefonbücher
 
 *Recht Einstellungen, lizenzierte Version.* Die globalen Telefonbücher: Land und
-Ortsvorwahl (damit Nummern vergleichbar werden), das Abgleich-Intervall und die Quellen
-**LDAP**, **CardDAV** und **FreePBX Contact Manager** — jede mit **Verbindung testen**,
+Ortsvorwahl (damit Nummern vergleichbar werden), das Abgleich-Intervall, das
+**AstCDR-Telefonbuch** (was vom [Telefonbuch](#telefonbuch) für alle freigegeben ist: alle
+Gruppen, eine Auswahl — auf Wunsch mit den Einträgen ohne Gruppe — oder nichts) und die
+Quellen **LDAP**, **CardDAV** und **FreePBX Contact Manager** — jede mit **Verbindung testen**,
 ihrer Kontaktzahl oder dem letzten Fehler und **Jetzt abgleichen**. Ebenfalls hier:
 **CallerID Superfecta**, das die Namen aus den Telefonbüchern auf den Displays der Telefone
 anzeigt, und **Namen in die Allowlist schreiben**, das den Nummern, die FreePBX automatisch
@@ -1108,6 +1182,30 @@ eingegebene Name, nie das Passwort) — und jede Aktion im Panel: Wählen, Über
 Heranholen, Mithören, Voicemail und Aufnahmen (anhören, herunterladen, löschen, starten,
 beenden), Nicht stören / Follow-Me, Queue- und Konferenzsteuerung, Telefonsteuerung. Oben
 nach Aktion filtern. Einträge älter als ein Jahr werden entfernt.
+
+### Datensicherung
+
+*Nur Superadmins.* Sichert die ganze Instanz in eine verschlüsselte Datei — Datenbank, die
+Konfigurationsdateien, `.env` und die Lizenz — von Hand (*Jetzt sichern*) oder automatisch
+(täglich oder wöchentlich, zur gewählten Uhrzeit, die letzten N bleiben). Wähle *Komplett*
+(mit Anrufdaten) oder *Nur Konfiguration*. Das Passwort ist Pflicht (mindestens 12 Zeichen);
+ohne es lässt sich eine Sicherung nicht öffnen. Die Datei ist ein ZIP mit AES-256 — im Notfall
+öffnet sie auch 7-Zip mit dem Passwort. Die Seite listet die Sicherungen im Ordner `backups/` zum
+Herunterladen, Wiederherstellen und Löschen. **Wiederherstellen** ersetzt die Datenbank durch
+die der Sicherung und meldet alle ab; die Dateien auf dem Host (`config.yaml`, `.env` …)
+bleiben, wie sie sind.
+
+**Auf einem neuen Host oder nach einem Totalausfall** ist die Reihenfolge:
+
+1. Die AstCDR-Dateien wie bei einer Neuinstallation holen und den Ordner `backups/`
+   anlegen.
+2. `config.yaml`, `costs.yaml`, `.env` und die Lizenz aus der Sicherung holen — per Befehl
+   oder einfach mit 7-Zip und dem Passwort (Ordner `files/` im Archiv).
+3. AstCDR starten.
+4. Mit dem Notzugang aus der `config.yaml` anmelden.
+5. *Admin → Datensicherung → Wiederherstellen* mit der Sicherungsdatei und ihrem Passwort.
+
+Die genauen Befehle: [INSTALL.md → Install from a backup](INSTALL.md#install-from-a-backup).
 
 ---
 

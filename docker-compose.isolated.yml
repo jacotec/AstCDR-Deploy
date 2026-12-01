@@ -56,6 +56,8 @@ services:
       - ./costs.yaml:/app/costs.yaml:ro    # tariffs (must exist; empty file = no costs)
       # License: drop an astcdr.lic into the ./license folder -> full version.
       - ./license:/app/license:ro
+      - ./.env:/app/.env:ro         # backups include the .env (encrypted)
+      - ./backups:/app/backups      # backups (must be writable for uid 10001)
       # FreePBX voicemail (operator panel): only possible when AstCDR runs on the PBX
       # itself. Then uncomment (read-only; delete/move go through AMI):
       # - ${VOICEMAIL_DIR:-/var/spool/asterisk/voicemail}:/var/spool/asterisk/voicemail:ro
@@ -82,6 +84,8 @@ services:
       - ./config.yaml:/app/config.yaml:ro
       - ./costs.yaml:/app/costs.yaml:ro    # tariffs (must exist; empty file = no costs)
       - ./license:/app/license:ro   # license folder (empty = free version)
+      - ./.env:/app/.env:ro         # backups include the .env (encrypted)
+      - ./backups:/app/backups      # backups (must be writable for uid 10001)
       # FreePBX MariaDB socket — only when AstCDR runs ON the PBX and
       # source_db.socket is set. On a different host use source_db.host/port
       # instead and delete this line.

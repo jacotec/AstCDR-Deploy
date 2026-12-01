@@ -5,6 +5,9 @@ Step-by-step setup of AstCDR from the prebuilt images. Plan for ~15 minutes.
 > This bundle contains **no sources**, only the deploy files. The container images
 > are pulled from the public registry on start.
 
+> **Have a backup** of an existing AstCDR (moving to a new host, or after a total loss)?
+> Follow [Install from a backup](#install-from-a-backup) instead.
+
 ## Prerequisites
 
 - **Docker + Docker Compose**, Linux x86-64.
@@ -21,6 +24,7 @@ cd /opt/astcdr
 cp .env.example .env                 # secrets & ports
 cp config.example.yaml config.yaml   # adapt to your own PBX
 : > costs.yaml                       # required by the compose mount; empty = no call costs
+mkdir -p backups && sudo chown 10001 backups   # backups (the containers run as uid 10001)
 ```
 
 _(Alternative: download the release tarball from the Releases page and extract it.)_
@@ -148,6 +152,48 @@ and signaling were encrypted? Create an AMI user in FreePBX, put its password in
 **[CONFIGURATION.md → `ami`](CONFIGURATION.md#ami--codec--media-capture-optional)**.
 This feature needs a license ([LICENSE.md](LICENSE.md)); without one the `ami` block is
 ignored.
+
+## Install from a backup
+
+Moving AstCDR to a new host, or bringing it back after a total loss? With a backup from
+*Admin → Backup* (see [UPGRADE.md → Backups](UPGRADE.md#backups)) you don't fill in `.env`
+and `config.yaml` again (steps 3 and 4) — the backup brings them back, together with
+`costs.yaml`, the licence and the whole database, users and settings included.
+
+1. **Get the files** as for a new installation (`git clone` or tarball,
+   [step 1](#1-get-the-files)), create the backup folder and put your backup file into it:
+   ```bash
+   cd /opt/astcdr
+   mkdir -p backups && sudo chown 10001 backups
+   cp /path/to/astcdr-full-….astcdr backups/
+   ```
+2. **Take `config.yaml`, `costs.yaml`, `.env` and `license/` out of the backup** — before
+   the stack runs (it needs the `.env`). This asks for the password:
+   ```bash
+   docker run --rm -it -v "$PWD:/work" -w /work --user "$(id -u):$(id -g)" \
+     ghcr.io/jacotec/astcdr:latest python -m app.backup extract backups/astcdr-full-….astcdr
+   ```
+   Use the same AstCDR version as the backup or a newer one. Existing files are not
+   overwritten (`--force` does). Alternatively open the backup with 7-Zip on any computer
+   and copy the files from `files/` over. `python -m app.backup info <file>` shows type,
+   date and version without the password.
+3. **New PBX?** Create the read-only database user again (`setup-db-user.sh`,
+   [step 2](#2-create-the-read-only-database-user)) — its password is in the restored
+   `.env`. Also open the web port again if needed ([step 5](#5-make-the-web-port-reachable-freepbx-firewall)).
+4. **Start:** `docker compose up -d`.
+5. **Restore the database:** sign in with the emergency account from `config.yaml`, open
+   *Admin → Backup*, click *Restore* next to the file (or upload it), enter the password,
+   confirm. Or on the command line:
+   `docker compose exec cdrj-web python -m app.backup restore /app/backups/<file>`.
+
+The restore first decrypts and checks the whole file — a wrong password or a damaged file
+changes nothing. Then it replaces the database in one transaction (if anything fails, the
+old state stays); the ingest pauses meanwhile. Afterwards **everybody is signed out** (user
+IDs may now belong to someone else) — sign in again. A *Configuration only* backup leaves
+the call data that is already there; on a new host the ingest rebuilds it from FreePBX.
+
+A backup from a **newer** AstCDR version is refused — update first. Older backups can be
+restored into newer versions.
 
 ## Next steps
 

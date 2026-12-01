@@ -64,6 +64,8 @@ services:
       # License: drop an astcdr.lic into the ./license folder -> full version.
       # Empty folder = free version. The compose file never needs to change.
       - ./license:/app/license:ro
+      - ./.env:/app/.env:ro         # backups include the .env (encrypted)
+      - ./backups:/app/backups      # backups (must be writable for uid 10001)
       # FreePBX voicemail (operator panel, licensed version): READ-ONLY. Listing and
       # playback read the files; delete/move go through AMI, never through this mount.
       # Different path: set VOICEMAIL_DIR in .env.
@@ -88,6 +90,8 @@ services:
       - ./config.yaml:/app/config.yaml:ro
       - ./costs.yaml:/app/costs.yaml:ro    # tariffs (must exist; empty file = no costs)
       - ./license:/app/license:ro   # license folder (empty = free version)
+      - ./.env:/app/.env:ro         # backups include the .env (encrypted)
+      - ./backups:/app/backups      # backups (must be writable for uid 10001)
       # FreePBX MariaDB socket (same host). Adjust the path if needed; only
       # required when source_db.socket is set in config.yaml.
       # Mount the DIRECTORY, not the socket file: a file bind-mount binds the INODE.

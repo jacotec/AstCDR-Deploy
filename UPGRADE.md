@@ -180,6 +180,23 @@ The normal update (`git pull`, `docker compose pull`, `docker compose up -d`) br
 along; it idles until you switch the LDAP server on. If you maintain your own compose
 file, copy the `cdrj-ldap` service from the bundle into it.
 
+### Backups: new folder and `.env` mount
+
+From 2.1 AstCDR can back itself up (*Admin → Backup*). The compose file mounts two more
+things into `cdrj-web` and `cdrj-ingest`: your `.env` (read-only — backups include it,
+encrypted) and the folder `backups/` (backups are written there). After the usual update,
+create the folder once and give it to the container user:
+
+```bash
+cd /opt/astcdr
+mkdir -p backups && sudo chown 10001 backups
+docker compose up -d
+```
+
+Without it the backup page says the folder is missing or not writable. If you maintain your
+own compose file, copy the two mounts (`./.env:/app/.env:ro`, `./backups:/app/backups`) of
+`cdrj-web` and `cdrj-ingest` from the bundle.
+
 ## Pin a fixed version instead of `:latest`
 
 To stay on a specific version (and update only deliberately), set in `.env`:
@@ -218,14 +235,51 @@ Two ways:
 
 ## Backups
 
-Worth backing up:
-- **`config.yaml`** and **`.env`** — your configuration and secrets.
-- The **`license/`** folder — your `astcdr.lic`.
-- The **Postgres volume** — the call cache itself can always be rebuilt from the PBX,
-  but some data cannot: **users and their preferences, roles, extension and queue assignments, the
-  audit log, phone-book and phone-control settings, personal phone books** and the
-  **codec data** (captured live, nowhere else stored). A dump covers all of it:
-  `docker compose exec cdrj-postgres pg_dump -U cdrjournal cdrjournal > astcdr.sql`.
+AstCDR backs itself up: *Admin → Backup* (superadmins only). A backup is **one encrypted
+file** containing the database and the files `config.yaml`, `costs.yaml`, `.env` and
+`license/` — everything needed to bring the instance back 1:1, including the
+`APP_SECRET_KEY` that the stored phone-book passwords depend on. The file (`.astcdr`) is a
+**ZIP with AES-256 encryption**: in an emergency 7-Zip, WinZip or Keka open it with the
+password too (in 7-Zip: right-click → *7-Zip → Open archive*); the configuration files are
+under `files/`, the tables as JSON lines under `db/`. The Windows Explorer cannot open
+AES-encrypted ZIPs.
+
+- **Two types:** *Complete* (with all call data) or *Configuration only* (without call data —
+  after a restore AstCDR rebuilds the calls from FreePBX, as long as FreePBX still has them).
+  If your PBX purges old CDRs, AstCDR is your only call archive: back up *Complete*.
+- **Password:** required, at least 12 characters (the ZIP standard derives the key with
+  only a modest effort, so length is what protects it). **Without it the backup is
+  worthless** — keep it in a password manager, separate from the files.
+- **Folder:** backups are written to `backups/` next to the compose file. *Back up now*
+  creates one there; the page lists them for download, restore and delete. Copying them
+  elsewhere (NAS, off-site) is up to you — e.g. rsync or your backup software on that folder.
+- **Automatic:** switch on *Back up automatically*, choose the type, daily or weekly (with
+  the weekday), the time and how many to keep. The ingest writes the backup at that time and
+  deletes older automatic ones (manual backups stay). The password is stored encrypted and
+  can be shown again by superadmins. If a run fails, admins with admin warnings switched on
+  get an email (when email is set up).
+- **Command line** (inside the running stack):
+  `docker compose exec cdrj-web python -m app.backup create --kind full` (asks for the
+  password; `--kind config` for configuration only).
+
+### Restore
+
+- **On the same host:** *Admin → Backup*, click *Restore* next to the file (or upload it),
+  enter the password, confirm. The files on the host (`config.yaml`, `.env` …) stay as they
+  are; if you need an old one back, take it out of the backup with 7-Zip or `extract`
+  ([INSTALL.md → Install from a backup](INSTALL.md#install-from-a-backup), step 2) into
+  another folder and copy what you need.
+- **On a new host, or after a total loss:** follow
+  [INSTALL.md → Install from a backup](INSTALL.md#install-from-a-backup).
+
+The restore first decrypts and checks the whole file — a wrong password or a damaged file
+changes nothing. Then it replaces the database in one transaction (if anything fails, the
+old state stays); the ingest pauses meanwhile. Afterwards **everybody is signed out** (user
+IDs may now belong to someone else) — sign in again. A *Configuration only* backup leaves
+the call data that is already there; on a new host the ingest rebuilds it from FreePBX.
+
+A backup from a **newer** AstCDR version is refused — update first. Older backups can be
+restored into newer versions.
 
 ## Restart / logs / status
 

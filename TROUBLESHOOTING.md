@@ -411,6 +411,28 @@ The listener was disconnected during those calls (container stopped, PBX restart
 network gone). Codecs exist only while a call runs, so these calls can't be filled in
 later. Calls from before the capture was enabled show no codec information at all.
 
+## Backup: "the backup folder is missing" / "cannot write to the backup folder"
+
+The compose file mounts `./backups` next to it into the containers, which run as user
+`10001`. If Docker created the folder (as root) or it is missing:
+
+```bash
+cd /opt/astcdr
+mkdir -p backups && sudo chown 10001 backups
+docker compose up -d
+```
+
+## Restore: "Wrong password", "damaged" or "from a newer AstCDR version"
+
+- **Wrong password:** the password is the one entered when the backup was made (automatic
+  backups: *Admin → Backup → Show password* on the old system). There is no way around it.
+- **Damaged or incomplete:** usually an interrupted copy — copy the file again and compare
+  sizes.
+- **Newer version:** update AstCDR first (`docker compose pull && docker compose up -d`),
+  then restore.
+
+Nothing in the database is touched in any of these cases.
+
 ## I need to start the data over
 
 Rebuild **only the call cache** (users and settings are kept):

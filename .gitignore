@@ -3,3 +3,5 @@
 config.yaml
 costs.yaml
 license/*.lic
+# Backups contain everything incl. secrets (encrypted) — do NOT commit.
+backups/

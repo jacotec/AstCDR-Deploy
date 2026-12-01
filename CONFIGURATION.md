@@ -534,19 +534,64 @@ Set up under **Admin → Phone books** — no `config.yaml` keys. AstCDR reads c
 | **CardDAV** (e.g. a shared Nextcloud address book) | the URL of the address book itself (Nextcloud: `https://<cloud>/remote.php/dav/addressbooks/users/<user>/<book>/`), user, password / app password |
 | **FreePBX Contact Manager** | nothing — only switch it on. Only groups of type *external* are read. Needs the column grants of `setup-db-user.sh` (re-run it after updating). |
 
+- **AstCDR phone book:** besides these sources, AstCDR has its own phone book, maintained
+  in the web interface (menu *Phone book*, right *Edit AstCDR phone book*; see the
+  [user guide](USER-GUIDE.md#phone-book)). It is stored in AstCDR's database (not a cache
+  — back it up with the database, or export it as CSV) and needs no sync. The card
+  *AstCDR phone book* on this page sets what is **shared for everyone**: all groups
+  (default), a selection of groups — optionally with the entries without a group — or
+  nothing. What is shared appears in every contacts sidebar (right *See global phone
+  books*) and goes to the phones with the global credentials. On a user's page
+  (*Admin → Users*) the card *AstCDR phone book* sets what that user sees: *As for
+  everyone* (default), *As for everyone, plus* a selection, *Only* a selection — this
+  **replaces** what is shared for everyone, for this one user (e.g. a user who should see
+  just one group while everybody else sees all) — or *Nothing*. A user's phones get this
+  view with the tick *Provide AstCDR phone book* under *Phone book credentials*; *Provide
+  global phone books* there means the external sources only (LDAP, CardDAV, Contact
+  Manager).
+- **Private groups:** names of an entry whose groups are *all* private are resolved only
+  for users who may see one of those groups — never for CallerID Superfecta or the
+  allowlist. If another source knows the same number, its name is used as usual. Entries
+  without a group or in a group that is not private are resolved for everyone, whether
+  they are shared or not.
+- **Precedence** when several phone books know a number: a user's own address book, then
+  the AstCDR phone book, then LDAP, CardDAV and Contact Manager.
 - **Test connection** checks a source right away with the values in the form.
-- Contacts are synced in the background (default every 15 minutes) by `cdrj-ingest`;
-  *Sync now* requests it immediately. Each source shows its contact count or last error.
+- Contacts are synced in the background (default every 15 minutes, *Sync interval* under
+  *General*) by `cdrj-ingest` — all sources and every user's own address book together.
+  *Sync now* requests that right away (within a few seconds). A single user's own address
+  book can also be synced on its own with *Sync now* on the user's page or on the user's
+  account page — immediately, with the result shown right there. Each source shows its
+  contact count or last error.
 - **Country and area code** make numbers comparable (`0171 …`, `+49 171 …`, a local number
   without area code). They are pre-filled from `geo.region` and the cost file.
+- **Any notation works:** spaces, `/`, `-`, `.` and brackets are ignored (`0221/123-45`,
+  `(0221) 12345`), and so is the `(0)` after a country code (`+49 (0) 221 12345`) — other
+  brackets stay digits, since in the USA or Russia they hold the area code
+  (`+1 (212) …`). Words such as *private* are ignored. Short numbers (up to 5 digits,
+  extensions) stay as they are; there is no length limit, so extensions dialed after a
+  full number (`+49 2203 123456-1234`) work.
+- **Two numbers in one field** (`0221 12345 / 0171 9876543`, `… or …`) are split into two
+  numbers of the same type — but only when each part is a complete number on its own
+  (starting with `0` or `+`, at least 7 digits). `0221/12345` or a number with an
+  extension stays one number. The sync log notes how many fields were split.
 - **Passwords** are stored encrypted in AstCDR's database (key derived from
   `app.secret_key`); the page never shows them again. Changing `secret_key` means
   re-entering them.
 - **Own address book:** users with the right *Add/see own phone book* can connect **one**
   CardDAV address book of their own under *Account* — only they see those contacts, and
-  they take precedence over the global books.
-- **Precedence** for a number found more than once: own book, then LDAP, CardDAV, Contact
-  Manager; alphabetical on a tie. A phone-book name is shown instead of the transmitted
+  they take precedence over the global books. An admin (right *Users & roles*) can set it
+  up on the user's page too (*Admin → Users*), also for users without that right — handy
+  when IT runs the groupware. The password is never shown there. Without the right the
+  book is still synced and can go to the user's phones, but does not appear in their
+  panel and journal. Only there the admin can also untick **Private**: names from that
+  book are then resolved system-wide — for every user (with *See global phone books*),
+  for CallerID Superfecta and for the allowlist — but after all global phone books, so a
+  maintained company entry always wins. The book still does not appear in other users'
+  contacts sidebars or on their phones. Private is the default.
+- **Precedence** for a number found more than once: own book, then the AstCDR phone book,
+  LDAP, CardDAV, Contact Manager, then other users' own books that are not private;
+  alphabetical on a tie. A phone-book name is shown instead of the transmitted
   caller name, which stays visible in the call details and the panel tooltip.
 
 **Names on the phones (CallerID Superfecta).** Switch on *CallerID Superfecta* on the same
@@ -625,12 +670,28 @@ with their own credentials, bypassing the AstCDR login (SSO cannot be used by a 
 - **Number format:** *Number format for phones* (under *General*): international
   (`+49 221 …`, default) or national (`0221 …`, foreign numbers `00 …`).
 - **Name order:** *Name order for phones* (under *General*): *First name Last name*
-  (default, the display name as everywhere in AstCDR) or *Last name, First name* — for
-  Yealink, Fanvil and Htek, which have a single name field (otherwise the phone lists
-  contacts by first name). Grandstream, Snom and Gigaset always get first and last name
+  (default, the display name as everywhere in AstCDR, e.g. `Peter Miller (ACME Ltd)`) or
+  *Last name, First name* — written as `Miller (ACME Ltd), Peter`, so the company stays
+  visible when a small display cuts the name off — for Yealink, Fanvil and Htek, which have
+  a single name field (otherwise the phone lists contacts by first name). Grandstream, Snom and Gigaset always get first and last name
   in separate fields. Entries without a person's name (company only) stay as they are.
-- **Contents:** one flat, alphabetical list; the same contact from several sources appears
-  once; fax numbers are left out. Where a format only has fixed slots (Yealink 3 numbers,
+- **Number order:** *Order of numbers* (under *General*): the order of a contact's
+  numbers — any order of *Work*, *Mobile* and *Home* (default *Work → Mobile → Home*;
+  *Other* always comes last) or *As in the source*. It decides which number a Yealink dials
+  when you pick the entry (the first one) and the order smartphones list them in via
+  CardDAV. The LDAP server puts the numbers into named attributes (`telephoneNumber`,
+  `mobile`, `homePhone`) — there the phone's own LDAP settings decide which comes first.
+- **Contents:** one flat, alphabetical list; fax numbers are left out; numbers always come
+  in the chosen number format, however they were written in the source.
+- **Duplicates are merged:** entries with the same name — from any sources, global or a
+  user's own book — become **one** entry when they share at least one number and do not
+  contradict each other. A contradiction is the same type with different numbers (home A
+  in one book, home B in the other): then both stay. Without a shared number they stay
+  separate too (could be two people with the same name). The merged entry carries all
+  numbers; name, company and the type of a shared number come from the source with
+  precedence (own book, then LDAP, CardDAV, Contact Manager), anything missing there (such
+  as the company) from the other one. The name is compared without the company.
+- **Overflow:** where a format only has fixed slots (Yealink 3 numbers,
   Fanvil office/mobile/other, Gigaset 2 each of office/mobile/home), further numbers go into
   a second entry with the same name. Yealink labels the numbers in the language of
   `geo.lang`. The card warns when a list exceeds what a manufacturer documents (Htek and
@@ -688,7 +749,8 @@ under **Admin → Phone books → LDAP server for phones**:
   `(|(telephoneNumber=%)(mobile=%)(homePhone=%))`, name attribute `cn`, number attributes
   `telephoneNumber mobile homePhone`. Contacts appear with `cn`/`displayName` (following
   the *name order* setting), `sn`, `givenName`, `o`, and the numbers in the chosen number
-  format.
+  format. A contact without a last name carries its full name in `sn` and no `givenName`,
+  so phones that show “sn, givenName” don't print the first name twice.
 - **Name search finds the start of every word:** phones search “begins with” (`cn=amv*`);
   AstCDR also matches it at the start of any word, so `amv` finds *Rehwinkel (AMV), Arne*
   too. Phones that send the input without `*` (e.g. Auerswald: `cn=re`) get the same

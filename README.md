@@ -44,8 +44,9 @@ on start.
   **Follow-Me** with a click. **Listen in, whisper, barge in** — each a right of its own.
 - **Voicemail** (listen, mark, forward, delete) and **call recordings** (play, download,
   delete, start and stop) — in the panel and in the journal.
-- **Phone books:** LDAP, CardDAV, the FreePBX Contact Manager and a personal CardDAV book
-  per user — names in the journal and the panel, number suggestions while dialing,
+- **Phone books:** a phone book maintained right in AstCDR (groups, private groups,
+  import from vCard, LDIF and CSV, CSV backup), LDAP, CardDAV, the FreePBX Contact Manager
+  and a personal CardDAV book per user — names in the journal and the panel, number suggestions while dialing,
   caller names on the phones via CallerID Superfecta, and real names instead of
   "automatically added" in the FreePBX allowlist.
 - **Phone books on every device:** a phone book download for Yealink, Fanvil, Htek,
@@ -53,6 +54,8 @@ on start.
   (search and caller names, numbers found in any notation) and a read-only CardDAV address
   book for iPhone, Android and mail programs — all with the same per-user or global
   credentials.
+- **Backup & restore:** encrypted backups of the whole instance (database, configuration,
+  `.env`, licence) — on demand or scheduled, restore in the web interface.
 - **Who may do what** is set per role, down to single functions and the extensions a user
   may see; every action lands in the audit log.
 
