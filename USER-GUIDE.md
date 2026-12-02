@@ -924,9 +924,28 @@ account page) returns to the page you came from — journal, panel, statistics o
   (PNG or ICO) to brand the app. The logo appears in the header and on the login
   page; without an upload the built-in glyph is used. Max 2 MB per file; reset
   either back to the default anytime.
-- **Ignored calls (contexts & numbers)** — which dialplan contexts and dialled numbers are
-  hidden from the journal (one rule per line; written back to `journal.hide`). New calls
-  follow immediately; for existing ones rebuild the cache afterwards.
+- **Ignored calls (contexts & numbers)** — which calls are hidden from the journal, one
+  rule per line. Hidden calls don't count in the figures (e.g. *missed*); **Show hidden**
+  in the journal still finds them. New calls follow immediately; for existing ones
+  rebuild the cache afterwards. A rule is one of:
+  - a dialled number as a FreePBX pattern, e.g. `*43` or `*8[1237-9]X.` — `X` = one
+    digit 0-9, `Z` = 1-9, `N` = 2-9, `[1237-9]` = one of the digits in brackets, `.` = one
+    or more characters of any kind; a leading `_` copied from FreePBX is ignored,
+  - a dialplan context in brackets, e.g. `[door-alle]` — only when the whole line is one
+    pair of brackets; `[2-9]XX` is a number pattern,
+  - **several conditions** as `field=value` on one line — the call is hidden only when
+    **all** of them match, e.g.
+    `did=+4922112345 from=+49221987654 status=missed` hides missed calls from that caller
+    to that trunk number (handy when someone forwards their work phone here in parallel
+    and mostly answers elsewhere). Fields: `from` (caller), `to` (destination), `did`
+    (trunk number, the *via* column), `ext` (an extension involved), `queue`, `ctx`
+    (context) — numbers match in any notation (`0221…` = `+49221…`), `X` and `.` work
+    there too; `dir` = `in` / `out` / `internal`; `status` = `missed` (exactly what the
+    journal counts as missed — voicemail is not missed), `answered` or `voicemail`.
+    Values contain no spaces.
+  - `#` at the start of a line is a comment.
+
+  A line AstCDR doesn't understand is refused with its line number, and nothing is saved.
 - **Costs / tariffs (costs.yaml)** — the state of the tariff file: trunks with a loaded
   tariff, errors and warnings. **Check config** re-reads `costs.yaml` and shows errors right
   away, without a restart (see [COSTS.md](COSTS.md)).

@@ -197,6 +197,15 @@ Without it the backup page says the folder is missing or not writable. If you ma
 own compose file, copy the two mounts (`./.env:/app/.env:ro`, `./backups:/app/backups`) of
 `cdrj-web` and `cdrj-ingest` from the bundle.
 
+### Ignored calls: FreePBX patterns
+
+From 2.1.1 the number rules under *Settings → Ignored calls* use the FreePBX pattern syntax:
+`X` is a **digit** 0-9 (before: any character), and `.` means **one or more** characters
+(before: also none — `*8.` hid `*8` itself, now it doesn't; add a line `*8` if you need
+that). New are `Z` (1-9), `N` (2-9), `[1237-9]` and rules combining several conditions,
+e.g. `did=… from=… status=missed` — see the user guide. Rebuild the cache to apply changed
+rules to existing calls.
+
 ## Pin a fixed version instead of `:latest`
 
 To stay on a specific version (and update only deliberately), set in `.env`:

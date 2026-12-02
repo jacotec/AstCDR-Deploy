@@ -983,10 +983,29 @@ Kontoseite) zur Seite, von der du kamst — Journal, Panel, Statistik oder Koste
   (PNG oder ICO) hoch, um die App zu branden. Das Logo erscheint in der Kopfzeile und auf
   der Anmeldeseite; ohne Upload gilt das eingebaute Symbol. Max. 2 MB je Datei; beides
   lässt sich jederzeit auf die Vorgabe zurücksetzen.
-- **Ignorierte Anrufe (Kontexte & Nummern)** — welche Dialplan-Kontexte und gewählten
-  Nummern im Journal ausgeblendet werden (eine Regel pro Zeile; wird nach `journal.hide`
-  zurückgeschrieben). Neue Anrufe folgen sofort; für bestehende danach den Cache neu
-  aufbauen.
+- **Ignorierte Anrufe (Kontexte & Nummern)** — welche Anrufe im Journal ausgeblendet
+  werden, eine Regel pro Zeile. Ausgeblendete Anrufe zählen nicht in den Kennzahlen (etwa
+  *verpasst*); **Ausgeblendete zeigen** im Journal findet sie trotzdem. Neue Anrufe folgen
+  sofort; für bestehende danach den Cache neu aufbauen. Eine Regel ist:
+  - eine gewählte Nummer als FreePBX-Muster, z. B. `*43` oder `*8[1237-9]X.` — `X` = eine
+    Ziffer 0-9, `Z` = 1-9, `N` = 2-9, `[1237-9]` = eine der Ziffern in der Klammer, `.` =
+    ein oder mehr beliebige Zeichen; ein aus FreePBX mitkopiertes `_` vorn wird ignoriert,
+  - ein Dialplan-Kontext in Klammern, z. B. `[door-alle]` — nur, wenn die ganze Zeile ein
+    einziges Klammerpaar ist; `[2-9]XX` ist ein Nummernmuster,
+  - **mehrere Bedingungen** als `feld=wert` in einer Zeile — der Anruf wird nur
+    ausgeblendet, wenn **alle** zutreffen, z. B.
+    `did=+4922112345 from=+49221987654 status=missed` blendet verpasste Anrufe dieses
+    Anrufers an diese Amtsnummer aus (praktisch, wenn jemand sein Diensttelefon parallel
+    hierher weiterleitet und meist woanders annimmt). Felder: `from` (Anrufer), `to`
+    (Ziel), `did` (Amtsnummer, Spalte *über*), `ext` (beteiligte Nebenstelle), `queue`,
+    `ctx` (Kontext) — Nummern passen in jeder Schreibweise (`0221…` = `+49221…`), `X` und
+    `.` gehen auch dort; `dir` = `in` / `out` / `internal`; `status` = `missed` (genau das,
+    was das Journal als verpasst zählt — Mailbox ist nicht verpasst), `answered` oder
+    `voicemail`. Werte enthalten keine Leerzeichen.
+  - `#` am Zeilenanfang ist ein Kommentar.
+
+  Eine Zeile, die AstCDR nicht versteht, wird mit ihrer Zeilennummer abgelehnt; gespeichert
+  wird dann nichts.
 - **Kosten / Tarife (costs.yaml)** — der Zustand der Tarifdatei: Ämter mit geladenem Tarif,
   Fehler und Warnungen. **Konfig prüfen** liest die `costs.yaml` neu ein und zeigt Fehler
   sofort, ohne Neustart (siehe [COSTS.md](COSTS.md)).

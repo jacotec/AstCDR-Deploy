@@ -104,8 +104,9 @@ geo:                                    # country/city for external numbers (off
   lang: "de"                            # language of the location description (landline -> city)
 
 journal:
-  # Hide non-telephony events from the journal. Applied at DISPLAY time (not during
-  # ingest) -> toggleable in the GUI without re-reading. The GUI writes changes back here.
+  # Hide non-telephony events from the journal. Starting value only: once rules are saved
+  # under Settings -> Ignored calls (stored in the database), those apply instead.
+  # Applied during ingest (existing calls: rebuild the cache).
   hide:
     contexts: ["door-alle"]   # e.g. door/paging contexts of your PBX
     dst_values: []            # e.g. ["s"] for Asterisk placeholder destinations

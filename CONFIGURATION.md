@@ -261,8 +261,11 @@ journal:
 
 Some dialplan events aren't real phone calls (door stations, paging, placeholder
 destinations). List their `contexts` and/or destination `dst_values` here to hide
-them. Applied at **display** time, not during ingest — so admins can toggle
-"show hidden" in the GUI without re-reading, and the GUI writes changes back here.
+them. This is only the **starting value**: once an admin saves the rules under
+*Settings → Ignored calls*, those (stored in the database) apply instead — including
+combined rules such as `did=… from=… status=missed` (see the user guide). Rules take
+effect during ingest: new calls immediately, existing ones after a cache rebuild. Hidden
+calls stay findable with *Show hidden* in the journal.
 
 ---
 
