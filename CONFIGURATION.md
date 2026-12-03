@@ -632,8 +632,10 @@ same page, and AstCDR replaces that description with a real name as soon as it k
 3. otherwise the **caller name of the last incoming call** from that number (CallerID
    Superfecta or the trunk) — from the whole history in the journal.
 
-- Only entries reading `automatically added` are touched, plus names AstCDR wrote itself
-  and nobody changed since — those follow the phone book when a name changes there. A
+- Only entries whose description **ends** in `automatically added` are touched (FreePBX
+  sometimes writes a prefix in front, e.g. `Ze:automatically added` — the CID prefix of the
+  inbound route; `automatically added:Test` counts as changed by hand), plus names AstCDR
+  wrote itself and nobody changed since — those follow the phone book when a name changes there. A
   description changed by hand in FreePBX is never touched again. The number itself (the
   key the allowlist check uses) is never changed.
 - Runs every 15 minutes (so names from older calls arrive too) and right away when you
