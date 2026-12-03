@@ -8,6 +8,41 @@ Step-by-step setup of AstCDR from the prebuilt images. Plan for ~15 minutes.
 > **Have a backup** of an existing AstCDR (moving to a new host, or after a total loss)?
 > Follow [Install from a backup](#install-from-a-backup) instead.
 
+## Quick install (installer script)
+
+On the FreePBX host, as root:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/jacotec/AstCDR-Deploy/main/install.sh)
+```
+
+_(Want to read it first? `curl -fsSLO https://raw.githubusercontent.com/jacotec/AstCDR-Deploy/main/install.sh`,
+look at it, then `bash install.sh`.)_
+
+The installer does steps 1–6 below for you:
+
+- checks the host (x86-64, `git`, `curl`) and offers to install **Docker** from Docker's
+  official apt repository if it is missing (Debian/Ubuntu; it asks first),
+- asks for the install folder (default `/opt/astcdr`), web port, public URL, timezone,
+  country, the trunks (read from FreePBX when it runs on the same host) and the emergency
+  administrator,
+- creates `.env` and `config.yaml` from the complete examples: only the basics are filled
+  in, generated secrets go into `.env`, and the optional blocks (OIDC, e-mail, codec
+  capture, operator panel) stay in the file **commented out** as a reference,
+- creates the read-only database user (same host) or shows the SQL for a remote PBX,
+- pulls the images, starts AstCDR and waits for the web interface.
+
+Nothing is written before you confirm the summary (except installing missing tools or
+Docker, each asked first). Fine-tuning afterwards: [CONFIGURATION.md](CONFIGURATION.md);
+after a change run `docker compose up -d --force-recreate`. Still to do yourself: the
+[FreePBX firewall](#5-make-the-web-port-reachable-freepbx-firewall) if your client is not
+in the Trusted zone, and a reverse proxy with TLS for production.
+
+**Run it again** on an existing installation and it offers an **update** instead (`git
+pull`, new images, refreshed database grants, restart) — see [UPGRADE.md](UPGRADE.md).
+
+The manual way follows.
+
 ## Prerequisites
 
 - **Docker + Docker Compose**, Linux x86-64.

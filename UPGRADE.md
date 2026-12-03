@@ -19,6 +19,12 @@ files over yours.)
 The compose file uses the `:latest` tag by default, so `pull` fetches the newest
 release. Your data (cache, users, settings) is preserved across updates.
 
+**Shortcut:** run the installer again (`bash <(curl -fsSL
+https://raw.githubusercontent.com/jacotec/AstCDR-Deploy/main/install.sh)`, or `./install.sh`
+in your install folder) and pick the folder of your installation. It recognises it and offers
+the update: the three commands above, plus re-running `setup-db-user.sh` (keeps the
+password, adds missing grants).
+
 ## Upgrading from 1.x to 2.0
 
 Version 2.0 brings roles and rights, the **operator panel**, voicemail, call recordings and

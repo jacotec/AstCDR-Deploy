@@ -11,6 +11,9 @@
 # Running it again after an update is safe: if the user already exists, it asks whether
 # to keep the current password — then it only adds missing grants and leaves the
 # password (and your .env) alone.
+#
+# Non-interactive (used by install.sh): ASTCDR_DB_PASSWORD=<password> ./setup-db-user.sh
+# sets exactly this password, asks nothing and does not touch .env.
 set -euo pipefail
 
 DB_USER="cdrjournal_ro"
@@ -21,14 +24,19 @@ echo
 
 # --- 1) Password: keep the existing one, type one, or generate one -------------
 KEEP=0
+PRESET_PW="${ASTCDR_DB_PASSWORD:-}"
 EXISTS="$(mysql -N -e "SELECT COUNT(*) FROM mysql.user WHERE user='$DB_USER' AND host='localhost'" 2>/dev/null || echo 0)"
-if [ "${EXISTS:-0}" != "0" ]; then
+if [ -n "$PRESET_PW" ]; then
+  : # password comes from the installer
+elif [ "${EXISTS:-0}" != "0" ]; then
   read -rp "User '$DB_USER' already exists. Keep its current password and only add missing grants? [Y/n] " ANS
   case "${ANS:-}" in n|N) KEEP=0 ;; *) KEEP=1 ;; esac
 fi
 
 PW=""
-if [ "$KEEP" = "1" ]; then
+if [ -n "$PRESET_PW" ]; then
+  PW="$PRESET_PW"
+elif [ "$KEEP" = "1" ]; then
   echo "-> keeping the current password (SOURCE_DB_PASSWORD in .env stays valid)."
 else
 read -rsp "Password for '$DB_USER' (Enter = auto-generate, recommended): " PW1; echo
@@ -99,6 +107,9 @@ mysql -e "FLUSH PRIVILEGES" 2>/dev/null || true
 echo
 
 # --- 3) Offer to write it into .env -------------------------------------------
+if [ -n "$PRESET_PW" ]; then
+  exit 0             # the installer writes .env itself
+fi
 if [ "$KEEP" = "1" ]; then
   echo "Done — password unchanged, nothing to change in .env."
   exit 0

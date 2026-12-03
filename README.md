@@ -160,6 +160,16 @@ More details: [LICENSE.md](LICENSE.md).
 
 ## Quick start
 
+On the FreePBX host, as root — the installer asks for the basics, creates `.env` and
+`config.yaml`, sets up the read-only database user and starts AstCDR (it offers to install
+Docker if it is missing):
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/jacotec/AstCDR-Deploy/main/install.sh)
+```
+
+Prefer to do it by hand?
+
 ```bash
 git clone https://github.com/jacotec/AstCDR-Deploy.git /opt/astcdr
 cd /opt/astcdr
@@ -193,6 +203,7 @@ Then open your `base_url` in a browser and log in. Full details: **[INSTALL.md](
 | `docker-compose.isolated.yml` | Optional alternative: classic bridge network — only if AstCDR runs on a *different* host than the PBX ([CONFIGURATION.md](CONFIGURATION.md)) |
 | `.env.example` | Secrets & ports — copy to `.env` and fill in |
 | `config.example.yaml` | Instance configuration — copy to `config.yaml` |
+| `install.sh` | Guided first installation (see Quick start); run again to update |
 | `setup-db-user.sh` | Creates the read-only MariaDB user AstCDR needs |
 | `reset-cache.sh` | Rebuild the call cache (users/settings are kept) |
 | `license/` | Drop your `astcdr.lic` here to unlock the full version |
