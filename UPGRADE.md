@@ -326,6 +326,11 @@ docker compose ps                       # container status
 docker compose logs -f cdrj-ingest      # ingest / backfill progress
 docker compose logs -f cdrj-web         # web app
 docker compose restart cdrj-web         # restart a single service
+docker stats                            # CPU / memory per container
 ```
+
+In `top`, `ps` or `htop` on the host the services show up as **astcdr-web**,
+**astcdr-ingest**, **astcdr-ami** and **astcdr-ldap** (the database as `postgres`). Docker's
+own processes are `dockerd`, `containerd` and `containerd-shim-runc-v2`.
 
 More: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

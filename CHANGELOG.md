@@ -6,7 +6,7 @@ What changed in each AstCDR release. AstCDR shows a notice when a newer version 
 Your `config.yaml` keeps working across updates — new settings always come with a default.
 A release that needs a manual step says so under **Action required**.
 
-## 2.1.2
+## 2.1.3
 
 2026-12-03
 
@@ -29,6 +29,8 @@ A release that needs a manual step says so under **Action required**.
   (e.g. `Ze:`) and no longer suggested as a name.
 - Operator panel: less load on the server — the live view is only rebuilt when something
   changed.
+- The services name themselves: `top`, `ps` and `htop` on the host show **astcdr-web**,
+  **astcdr-ingest**, **astcdr-ami** and **astcdr-ldap** instead of just `python`.
 
 ## 2.1.1
 
