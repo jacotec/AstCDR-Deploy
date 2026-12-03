@@ -191,6 +191,7 @@ Then open your `base_url` in a browser and log in. Full details: **[INSTALL.md](
 | **[OIDC.md](OIDC.md)** | Single sign-on with Nextcloud, Authentik or Keycloak |
 | **[LICENSE.md](LICENSE.md)** | Free vs. licensed limits, activating a license |
 | **[UPGRADE.md](UPGRADE.md)** | Updating to a new version, when to rebuild the cache |
+| **[CHANGELOG.md](CHANGELOG.md)** | What changed in each release |
 | **[USER-GUIDE.md](USER-GUIDE.md)** | Using AstCDR: journal, filters, call details, statistics, costs, operator panel, voicemail, recordings, phone books, users & roles |
 | **[USER-GUIDE.de.md](USER-GUIDE.de.md)** | The user guide in German (Benutzerhandbuch) |
 | **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** | Common problems and fixes |

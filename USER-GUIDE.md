@@ -60,6 +60,8 @@ three ways.
   possible; a floating button brings them back.
 - **Install as app** (screen symbol) — only where the browser offers it, see
   [Keyboard, touch and app](#keyboard-touch-and-app).
+- **Update x.y.z** (only with the right *Update notice*) — appears when a newer AstCDR
+  version is out and leads to [Updates](#updates). Yellow: your license does not cover it.
 - **Settings** (gear, only with an admin right) — see [Administration](#administration).
 - **Your name** — opens [your account](#your-account); next to it **Sign out**.
 
@@ -911,9 +913,9 @@ shows only once. An admin can view and change your list too.
 
 Users with at least one admin right get a **gear** icon in the header. It opens the first
 admin area they may use; tabs at the top switch between **Settings**, **Users & roles**,
-**Extensions**, **Phone books**, **Speed dials**, **Audit log** and **Backup** — each tab only
-with its right (*Settings* for Settings, Extensions, Phone books and Speed dials; Backup for
-superadmins only). **Back** on these pages (and on your
+**Extensions**, **Phone books**, **Speed dials**, **Audit log**, **Backup** and **Updates** —
+each tab only with its right (*Settings* for Settings, Extensions, Phone books and Speed
+dials; Backup for superadmins only). **Back** on these pages (and on your
 account page) returns to the page you came from — journal, panel, statistics or costs.
 
 ### Settings
@@ -1061,6 +1063,7 @@ In the order of the role page. *L* = licensed version only.
 | Administration | Settings | The Settings, Extensions, Phone books and Speed dials tabs; admin warning emails. |
 | | Users and roles | Roles, rights and users' extensions. Whoever has it can grant themselves anything — give it deliberately. |
 | | Audit log | The [audit log](#audit-log). |
+| | Update notice | The *Update* button in the header, the [Updates](#updates) page and an email for each new version. |
 | Account | Forgot password (local users) | *Forgot password?* on the sign-in page sends the user a link to set a new password (needs an email address on the account and email set up). |
 
 ### Extensions
@@ -1157,6 +1160,20 @@ the host (`config.yaml`, `.env` …) stay as they are.
 5. *Admin → Backup → Restore* with the backup file and its password.
 
 The exact commands: [INSTALL.md → Install from a backup](INSTALL.md#install-from-a-backup).
+
+### Updates
+
+*Right Update notice.* Once a day AstCDR checks whether a newer version is out. If so, an
+**Update x.y.z** button appears in the header, and everybody with this right gets an email
+once per version (if email is set up). The page shows the installed and the newest version,
+when it last checked (*Check now* checks again), a link to what is new, and the command to
+run on the server as root. AstCDR never updates itself — the installer does it, after a
+license check and a backup ([UPGRADE.md](UPGRADE.md)).
+
+If your license does not cover the new version — the update period is over, or it is a new
+main version — the button is yellow and the page says so in red: installing it would switch
+AstCDR to the free version. Renew the license, put the new license file in place, and only
+then update. Your data is kept either way.
 
 ---
 

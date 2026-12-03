@@ -9,7 +9,9 @@
 # out), creates the read-only database user when FreePBX runs on this host, pulls the
 # images and starts AstCDR. Fine-tuning afterwards: CONFIGURATION.md.
 #
-# Run it again on an existing installation and it offers an update instead.
+# Run it again on an existing installation (or from inside its folder) and it offers an
+# update instead: it fetches the new version first, checks the license against it, makes a
+# backup and only then switches over.
 #
 # Rarely needed overrides: ASTCDR_REPO, ASTCDR_BRANCH, ASTCDR_IMAGE.
 set -Eeuo pipefail
@@ -78,6 +80,22 @@ port_in_use() {
 }
 
 valid_port() { [[ "$1" =~ ^[0-9]+$ ]] && [ "$1" -ge 1 ] && [ "$1" -le 65535 ]; }
+
+# set_env KEY VALUE FILE — set KEY in an .env file: replace the active or commented line,
+# otherwise append. Owner and mode of the file stay as they are.
+set_env() {
+  local key=$1 val=$2 file=$3 tmp
+  tmp="$(mktemp)"
+  awk -v k="$key" -v v="$val" '
+    !done && ($0 ~ "^" k "=" || $0 ~ "^# *" k "=") { print k "=" v; done = 1; next }
+    { print }
+    END { if (!done) print k "=" v }' "$file" >"$tmp"
+  cat "$tmp" >"$file"
+  rm -f "$tmp"
+}
+
+# env_value KEY FILE — value of an active KEY=... line (empty if missing)
+env_value() { sed -n "s/^$1=//p" "$2" 2>/dev/null | tail -n 1; }
 
 on_error() {
   printf '\n%sThe installation stopped (line %s).%s Fix the cause shown above and run the\n' \
@@ -159,15 +177,89 @@ ensure_docker() {
 # Existing installation -> update
 # --------------------------------------------------------------------------- #
 
+image_version() {   # image_version IMAGE -> version inside that image (or empty)
+  docker run --rm --network none "$1"     python -c 'from app.version import VERSION; print(VERSION)' 2>/dev/null || true
+}
+
+# The license must cover the NEW version — otherwise AstCDR would quietly fall back to the
+# free version after the update. Checked with the new image before anything is switched.
+check_license() {
+  local img=$1 out rc=0
+  [ -f "$DIR/license/astcdr.lic" ] || return 0
+  out="$(docker run --rm --network none -v "$DIR/license:/app/license:ro"            -e CDRJ_LICENSE=/app/license/astcdr.lic "$img" python -m app.license 2>&1)" || rc=$?
+  case "$rc" in
+    0) say "  $out" ;;
+    3) warn "$out"
+       say "  Your data is kept; with a new license file everything is back at once."
+       if ! ask_yn "Update anyway (AstCDR then runs as the free version)?" N; then
+         say "Nothing was changed. Renew the license, put the new astcdr.lic into"
+         say "$DIR/license/ and run the installer again."
+         exit 0
+       fi ;;
+    4) warn "$out" ;;
+    *) warn "Could not check the license against the new version — check it after the update." ;;
+  esac
+}
+
+make_backup() {
+  local rc=0
+  if [ -z "$(docker compose ps -q --status running cdrj-ingest 2>/dev/null)" ]; then
+    warn "cdrj-ingest is not running — no backup possible right now."
+    ask_yn "Continue the update without a backup?" N || exit 1
+    return
+  fi
+  info "Backing up (database, config.yaml, .env, license) into $DIR/backups"
+  docker compose exec -T cdrj-ingest python -m app.backup create --kind full --stored-password     || rc=$?
+  [ "$rc" = 0 ] && return
+  say "No stored password for automatic backups (Admin -> Backup). Choose a password for"
+  say "this backup — you need it to restore it:"
+  rc=0
+  docker compose exec cdrj-ingest python -m app.backup create --kind full || rc=$?
+  [ "$rc" = 0 ] && return
+  warn "The backup failed (see above)."
+  ask_yn "Continue the update without a backup?" N || exit 1
+}
+
+# Things a new release may need on the host — checked on every update, so a missed manual
+# step is repaired too. New entries go here, never as one-off steps of a single release.
+ensure_host_state() {
+  mkdir -p "$DIR/backups" "$DIR/license"
+  chown "$CONTAINER_UID" "$DIR/backups"
+  [ -e "$DIR/costs.yaml" ] || : > "$DIR/costs.yaml"
+  if [ -f "$DIR/.env" ]; then
+    [ "$(env_value ASTCDR_DIR "$DIR/.env")" = "$DIR" ] || set_env ASTCDR_DIR "$DIR" "$DIR/.env"
+  fi
+}
+
 do_update() {
   cd "$DIR"
+  local img cur new
+  img="$(env_value CDRJ_IMAGE .env)"
+  img="${img:-$IMAGE}"
+
+  info "Fetching the newest version ($img)"
+  if ! docker pull "$img"; then
+    docker image inspect "$img" >/dev/null 2>&1 || die "Could not pull $img (network/registry?)."
+    warn "Could not pull $img — using the copy that is already on this host."
+  fi
+  cur="$(docker compose exec -T cdrj-web python -c 'from app.version import VERSION; print(VERSION)' 2>/dev/null || true)"
+  new="$(image_version "$img")"
+  say "  Installed: ${cur:-unknown}    New: ${new:-unknown}"
+  if [ -n "$cur" ] && [ "$cur" = "$new" ]; then
+    ask_yn "This is already the newest version. Refresh the files and restart anyway?" N || exit 0
+  fi
+  check_license "$img"
+  if ask_yn "Make a backup before updating (recommended)?" Y; then make_backup; fi
+
   if [ -d .git ]; then
     info "Fetching the new startup files (git pull)"
     git pull --ff-only || die "git pull failed — local changes to docker-compose.yml? See UPGRADE.md."
+    chmod +x ./*.sh 2>/dev/null || true
   else
     warn "$DIR is not a git checkout — copy the new files from the release tarball (UPGRADE.md)."
   fi
-  info "Pulling the newest images"
+  ensure_host_state
+  info "Pulling the remaining images"
   docker compose pull
   if [ -S "$SOCKET" ] && command -v mysql >/dev/null 2>&1 && [ -x ./setup-db-user.sh ]; then
     if ask_yn "Refresh the database grants (setup-db-user.sh; a new release may need new ones)?" Y; then
@@ -177,7 +269,7 @@ do_update() {
   info "Restarting AstCDR"
   docker compose up -d
   say
-  say "${G}${B}AstCDR is up to date.${N}  Logs: cd $DIR && docker compose logs -f"
+  say "${G}${B}AstCDR ${new:-} is running.${N}  Logs: cd $DIR && docker compose logs -f"
 }
 
 # --------------------------------------------------------------------------- #
@@ -186,6 +278,8 @@ do_update() {
 
 choose_dir() {
   section "Install folder"
+  # Started from inside an installation (as the update page suggests): that is the default
+  if [ -f "$PWD/.env" ] && [ -f "$PWD/docker-compose.yml" ]; then DEFAULT_DIR="$PWD"; fi
   while :; do
     ask DIR "Where should AstCDR be installed?" "$DEFAULT_DIR"
     case "$DIR" in /*) ;; *) say "  Please give an absolute path (starting with /)."; continue ;; esac
@@ -447,6 +541,7 @@ install_files() {
   if [ "$IMAGE" != "ghcr.io/jacotec/astcdr:latest" ]; then   # keep the chosen image
     sed -i "s|^# CDRJ_IMAGE=.*|CDRJ_IMAGE=$IMAGE|" "$DIR/.env"
   fi
+  set_env ASTCDR_DIR "$DIR" "$DIR/.env"       # shown in the command on the update page
   # Only root and the container user may read them (secrets, password hash)
   chown "$CONTAINER_UID" "$DIR/config.yaml" "$DIR/.env"
   chmod 600 "$DIR/config.yaml" "$DIR/.env"

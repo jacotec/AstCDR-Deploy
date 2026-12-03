@@ -147,6 +147,12 @@ panel:                                  # optional, licensed version: operator p
   # voicemail_path: /var/spool/asterisk/voicemail   # inside cdrj-web (read-only mount, see compose)
   # recordings_path: /var/spool/asterisk/monitor     # inside cdrj-web (journal + panel recordings)
 
+updates:                                # update notice (no automatic update: use the installer)
+  check: true                           # once a day ask ghcr.io for a newer version; the
+                                        # registry only sees this server's IP address
+  notify_mail: true                     # email admins once per new version (needs the email block)
+  # image: ghcr.io/jacotec/astcdr       # where to look for new versions
+
 ui:
   brand_title: "Call Journal"
   page_size: 100

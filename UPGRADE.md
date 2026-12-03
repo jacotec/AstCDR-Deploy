@@ -2,6 +2,32 @@
 
 ## Update to a new version
 
+AstCDR tells you when there is one: users with the right *Update notice* see an **Update
+x.y.z** button in the header, and get an email once per version (see `updates` in
+[CONFIGURATION.md](CONFIGURATION.md)). What changed is listed in [CHANGELOG.md](CHANGELOG.md).
+
+**Recommended: the installer.** As root, from your install folder:
+
+```bash
+cd /opt/astcdr && bash <(curl -fsSL https://raw.githubusercontent.com/jacotec/AstCDR-Deploy/main/install.sh)
+```
+
+It recognises the installation and, before switching anything:
+
+1. fetches the new version and shows installed → new;
+2. **checks your license against the new version** — if it would not cover it (update
+   period over, or a new main version), it warns and stops unless you insist; AstCDR would
+   otherwise continue as the free version;
+3. offers a **backup** (database, `config.yaml`, `.env`, license) into `backups/` — with
+   the password of the automatic backup if one is set, otherwise it asks for one;
+
+then pulls the new startup files, fixes what a release needs on the host (folders,
+permissions), refreshes the database grants and restarts. Use the one-liner rather than an
+old `./install.sh` in the folder — it always brings the newest update steps.
+
+**By hand** (the same without the checks — make a backup first under Administration →
+Backup):
+
 ```bash
 cd /opt/astcdr
 git pull                   # fetch the new startup files (compose, scripts, docs)
@@ -17,13 +43,10 @@ need a new compose file or new database grants, and the image alone doesn't brin
 files over yours.)
 
 The compose file uses the `:latest` tag by default, so `pull` fetches the newest
-release. Your data (cache, users, settings) is preserved across updates.
-
-**Shortcut:** run the installer again (`bash <(curl -fsSL
-https://raw.githubusercontent.com/jacotec/AstCDR-Deploy/main/install.sh)`, or `./install.sh`
-in your install folder) and pick the folder of your installation. It recognises it and offers
-the update: the three commands above, plus re-running `setup-db-user.sh` (keeps the
-password, adds missing grants).
+release. Your data (cache, users, settings) is preserved across updates. Your
+`config.yaml` keeps working: new settings always come with a default, so a release never
+requires new entries — new features stay off until you switch them on. If a release ever
+needs a manual step, its CHANGELOG entry says so under **Action required**.
 
 ## Upgrading from 1.x to 2.0
 

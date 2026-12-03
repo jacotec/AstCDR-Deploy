@@ -772,6 +772,34 @@ under **Admin → Phone books → LDAP server for phones**:
   hits (switch it off again afterwards — phones search on every key press). Only with a
   valid licence.
 
+## `updates` — new version notice
+
+```yaml
+updates:
+  check: true            # once a day ask ghcr.io for a newer version
+  notify_mail: true      # email admins once per new version
+  # image: ghcr.io/jacotec/astcdr
+```
+
+| Key | Meaning |
+|-----|---------|
+| `check` | On by default. Once a day `cdrj-ingest` asks the registry (`ghcr.io`) for the newest released version. Nothing about your installation is sent; the registry only sees this server's IP address. `false` = no check, no notice. |
+| `notify_mail` | Email everybody with the right *Update notice* (and `email.admin_alert_to`) once per new version. Needs the `email` block. |
+| `image` | Where to look for new versions — only change it if you run your own copy of the image. |
+
+What you get: users with the right **Update notice** (superadmins always) see an
+**Update x.y.z** button in the header as soon as a newer version is released. It leads to
+**Administration → Updates** with the installed and the new version, a link to the
+[CHANGELOG](CHANGELOG.md) and the exact update command. AstCDR never updates itself — run
+the installer on the server ([UPGRADE.md](UPGRADE.md)).
+
+If your license does **not** cover the new version (update period over, or a new main
+version for a lifetime license), the button turns yellow and the page says so clearly:
+installing it would switch AstCDR to the free version. Renew the license first.
+
+Behind a proxy: the check uses `HTTPS_PROXY`/`NO_PROXY` from the environment of
+`cdrj-ingest` (set them in `.env`). Without internet access the check simply stays quiet.
+
 ## `ui` — appearance & behavior
 
 ```yaml

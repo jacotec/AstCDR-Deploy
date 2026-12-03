@@ -38,8 +38,10 @@ after a change run `docker compose up -d --force-recreate`. Still to do yourself
 [FreePBX firewall](#5-make-the-web-port-reachable-freepbx-firewall) if your client is not
 in the Trusted zone, and a reverse proxy with TLS for production.
 
-**Run it again** on an existing installation and it offers an **update** instead (`git
-pull`, new images, refreshed database grants, restart) — see [UPGRADE.md](UPGRADE.md).
+**Run it again** on an existing installation (best from inside its folder) and it offers an
+**update** instead: it checks the license against the new version, offers a backup, then
+pulls the new files and images, refreshes the database grants and restarts — see
+[UPGRADE.md](UPGRADE.md). AstCDR itself tells admins when a new version is out.
 
 The manual way follows.
 

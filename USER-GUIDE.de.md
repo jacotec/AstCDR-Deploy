@@ -61,6 +61,8 @@ hinschauen.
   viele Zeilen sichtbar sind; ein schwebender Knopf (*Normalansicht*) holt sie zurück.
 - **Als App installieren** (Bildschirm-Symbol) — nur, wo der Browser das anbietet, siehe
   [Tastatur, Touch und App](#tastatur-touch-und-app).
+- **Update x.y.z** (nur mit dem Recht *Update-Hinweis*) — erscheint, wenn eine neuere
+  AstCDR-Version da ist, und führt zu [Updates](#updates). Gelb: deine Lizenz deckt sie nicht ab.
 - **Einstellungen** (Zahnrad, nur mit einem Admin-Recht) — siehe [Verwaltung](#verwaltung).
 - **Dein Name** — öffnet [dein Konto](#dein-konto); daneben **Abmelden**.
 
@@ -970,8 +972,8 @@ ist, erscheint nur einmal. Auch ein Admin kann deine Liste einsehen und ändern.
 Benutzer mit mindestens einem Admin-Recht bekommen ein **Zahnrad**-Symbol in der Kopfzeile.
 Es öffnet den ersten Verwaltungsbereich, den sie nutzen dürfen; Reiter oben wechseln
 zwischen **Einstellungen**, **Benutzer & Rollen**, **Nebenstellen**, **Telefonbücher**,
-**Kurzwahlen**, **Protokoll** und **Datensicherung** — jeder Reiter nur mit seinem Recht
-(*Einstellungen* für Einstellungen, Nebenstellen, Telefonbücher und Kurzwahlen;
+**Kurzwahlen**, **Protokoll**, **Datensicherung** und **Updates** — jeder Reiter nur mit
+seinem Recht (*Einstellungen* für Einstellungen, Nebenstellen, Telefonbücher und Kurzwahlen;
 Datensicherung nur für Superadmins). **Zurück** bringt dich auf diesen Seiten (und auf deiner
 Kontoseite) zur Seite, von der du kamst — Journal, Panel, Statistik oder Kosten.
 
@@ -1121,6 +1123,7 @@ In der Reihenfolge der Rollenseite. *L* = nur lizenzierte Version.
 | Verwaltung | Einstellungen | Die Reiter Einstellungen, Nebenstellen, Telefonbücher und Kurzwahlen; Admin-Warnmails. |
 | | Benutzer und Rollen | Rollen, Rechte und die Nebenstellen der Benutzer. Wer es hat, kann sich alles selbst geben — vergib es mit Bedacht. |
 | | Protokoll | Das [Protokoll](#protokoll). |
+| | Update-Hinweis | Der Knopf *Update* in der Kopfzeile, die Seite [Updates](#updates) und eine Mail je neuer Version. |
 | Konto | Passwort vergessen (lokale Benutzer) | *Passwort vergessen?* auf der Anmeldeseite schickt dem Benutzer einen Link zum Neusetzen (braucht eine E-Mail-Adresse am Konto und eingerichteten Mailversand). |
 
 ### Nebenstellen
@@ -1225,6 +1228,21 @@ bleiben, wie sie sind.
 5. *Admin → Datensicherung → Wiederherstellen* mit der Sicherungsdatei und ihrem Passwort.
 
 Die genauen Befehle: [INSTALL.md → Install from a backup](INSTALL.md#install-from-a-backup).
+
+### Updates
+
+*Recht Update-Hinweis.* Einmal am Tag prüft AstCDR, ob es eine neuere Version gibt. Wenn ja,
+erscheint in der Kopfzeile der Knopf **Update x.y.z**, und alle mit diesem Recht bekommen
+einmal je Version eine Mail (wenn der Mailversand eingerichtet ist). Die Seite zeigt die
+installierte und die neueste Version, wann zuletzt geprüft wurde (*Jetzt prüfen* prüft
+sofort), einen Link zu den Neuerungen und den Befehl, den du auf dem Server als root
+ausführst. AstCDR aktualisiert sich nie selbst — das macht der Installer, nach einer
+Lizenzprüfung und einer Sicherung ([UPGRADE.md](UPGRADE.md)).
+
+Deckt deine Lizenz die neue Version nicht ab — der Update-Zeitraum ist vorbei oder es ist
+eine neue Hauptversion —, ist der Knopf gelb und die Seite sagt es in Rot: Nach dem Update
+liefe AstCDR als freie Version weiter. Verlängere die Lizenz, lege die neue Lizenzdatei ab
+und aktualisiere erst danach. Deine Daten bleiben in jedem Fall erhalten.
 
 ---
 
