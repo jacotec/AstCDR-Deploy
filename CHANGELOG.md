@@ -6,6 +6,33 @@ What changed in each AstCDR release. AstCDR shows a notice when a newer version 
 Your `config.yaml` keeps working across updates — new settings always come with a default.
 A release that needs a manual step says so under **Action required**.
 
+## Unreleased
+
+- Buttons that should be hidden really are now: in the installed app, **Account → Phone
+  links** no longer shows *Dial phone links here* (and hides the browser-only texts); the
+  *Install as app* button, *Delete* in the dialog for a new phonebook entry and *Allow
+  notifications* in the panel no longer show when they do not apply.
+
+## 2.1.4
+
+2026-12-04
+
+- **Phone links:** click a `tel:` or `sip:` link (CRM, web page, web mailer) and your desk
+  dials it — no browser extension needed. Needs the panel and the right *Dial*.
+  - **In the browser:** switch it on per browser under **Account → Phone links**;
+    **Stop dialling here** undoes it (Edge has no settings page for that any more).
+  - **Installed as an app:** nothing to switch on — the app takes phone links by itself,
+    from browser tabs as well as from Outlook, Teams or PDFs, and dials in the app window
+    that is already open instead of opening a second one. Do not press *Dial phone links
+    here* inside the app: the app shares the browser's profile, and the browser would then
+    keep the links in its own tabs (*Stop dialling here* fixes it). An app installed before
+    this update learns phone links after a restart — if not, reinstall it.
+  - [USER-GUIDE.md](USER-GUIDE.md) → *Phone links*.
+- **Panel app asks before closing:** the app window's close button cannot be hidden, so the
+  panel in the installed app now asks before its window closes (the browser's *Leave
+  site?* dialog). Moving to another page via the menu does not ask. Off per device under
+  **Account → This device**.
+
 ## 2.1.3
 
 2026-12-03

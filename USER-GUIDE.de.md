@@ -956,6 +956,44 @@ Büro-PC bleibt, wie er ist). Nötig sind HTTPS und ein Browser, der das kann: S
 16.4 (als Home-Bildschirm-App ab iOS 18.4), Chrome, Edge. Kann deiner es nicht, sagt die Seite
 das.
 
+**Panel als App: vor dem Schließen nachfragen** (Vorgabe: an) lässt die installierte App
+nachfragen, bevor das Panel-Fenster zugeht — siehe *Telefon-Links* unten.
+
+### Telefon-Links
+
+Mit dem Panel und dem Recht *Wählen* sorgt **Telefon-Links hier wählen** dafür, dass dieser
+Browser jeden angeklickten Telefon-Link (`tel:` oder `sip:` — im CRM, auf einer Webseite, im
+Web-Mailer) an AstCDR gibt. Der Browser fragt einmal nach; bitte zulassen. Eine kleine Seite
+zeigt dann die Nummer und wählt sie vom **Arbeitsplatz dieses Browsers** (die Nebenstelle,
+an der du im Panel sitzt, samt gewähltem Gerät) — genau wie *Anrufen* im Panel. Nach ein
+paar Sekunden springt sie zur vorherigen Seite zurück oder schließt sich. Schreibweisen wie
+`+49 (0) 221 …`, `;ext=…` oder `sip:21@pbx` werden vorher bereinigt. Eine
+Browsererweiterung oder ein Store ist nicht nötig — Chrome, Edge und Firefox können das,
+Safari nicht. Rückgängig machen: auf derselben Karte **Nicht mehr hier wählen** drücken.
+(Chrome zeigt es auch unter *Einstellungen → Datenschutz und Sicherheit →
+Website-Einstellungen → Protokoll-Handler*; Edge hat dafür keine Einstellungsseite mehr —
+dort den Knopf nehmen.)
+
+**Als App installiert** (siehe *Tastatur, Touch und App*) übernimmt AstCDR Telefon-Links auch
+aus anderen Programmen — Outlook, Teams, PDFs. Windows fragt beim ersten Klick, welche App
+sie öffnen soll; dort AstCDR wählen. Ist schon ein AstCDR-Fenster offen (Panel, Journal,
+irgendeine Seite), geht der Link **dorthin**: Das Fenster kommt nach vorn, wählt und zeigt
+unten eine kurze Meldung — kein zweites Fenster. Nur wenn kein AstCDR-Fenster offen ist,
+erscheint ein kleines, das wählt und sich wieder schließt. Klickst du einen Telefon-Link in
+einem Browser-Tab an, fragt der Browser einmal, ob er die App öffnen darf — zulassen. Einen
+Knopf braucht die App dafür nicht; in der App blendet die Karte **Telefon-Links hier wählen**
+deshalb aus (die App teilt das Profil des Browsers, der Knopf ließe sonst den *Browser* die
+Links in seinen eigenen Tabs behalten). Früher im Browser gedrückt? **Nicht mehr hier wählen**
+drücken — das entfernt nur die Anmeldung im Browser, die App behält ihre Telefon-Links.
+
+Das Schließen-Kreuz (X) des App-Fensters lässt sich nicht ausblenden oder zu „Minimieren"
+umbauen — das bestimmt das Betriebssystem. Das Panel also minimieren statt schließen. Gegen
+die Gewohnheit fragt das Panel in der App nach, bevor sein Fenster zugeht — mit dem Dialog
+des Browsers („Seite verlassen?"), der erst erscheint, wenn du im Panel schon etwas
+angeklickt hast. Der Wechsel auf eine andere Seite über das Menü fragt nicht. Abschaltbar je
+Gerät unter **Konto → Dieses Gerät**. Trotzdem geschlossen, öffnet der nächste Telefon-Link
+einfach ein kleines Fenster.
+
 ### Eigene Kurzwahlen
 
 Mit dem Recht *Eigene Kurzwahlen anlegen* (lizenzierte Version) pflegst du hier deine

@@ -897,6 +897,41 @@ tablet on the wall, say. It applies only to the browser you tick it in (your off
 stays as it is). It needs HTTPS and a browser that supports it: Safari from iOS 16.4 (as a
 home-screen app from iOS 18.4), Chrome, Edge. The page says so if yours cannot.
 
+**Panel as an app: ask before closing** (on by default) makes the installed app ask before
+the panel window closes — see *Phone links* below.
+
+### Phone links
+
+With the panel and the right *Dial*, **Dial phone links here** makes this browser hand
+every phone link you click (`tel:` or `sip:` — in a CRM, a web page, a web mailer) to
+AstCDR. The browser asks once; allow it. A small page then shows the number and dials it
+from **this browser's desk** (the extension you sit at in the panel, and its device if you
+picked one) — just like *Call* in the panel. After a few seconds it goes back to the page
+you came from, or closes itself. Notations such as `+49 (0) 221 …`, `;ext=…` or
+`sip:21@pbx` are cleaned up first. No browser extension and no store are needed — Chrome,
+Edge and Firefox can do it, Safari cannot. To undo it, press **Stop dialling here** on the
+same card. (Chrome also lists it under *Settings → Privacy and security → Site settings →
+Protocol handlers*; Edge no longer has a settings page for it — use the button.)
+
+**Installed as an app** (see *Keyboard, touch and app*), AstCDR takes phone links from
+other programs too — Outlook, Teams, PDFs. Windows asks on the first click which app should
+open them; choose AstCDR. If an AstCDR window is already open (panel, journal, any page),
+the link goes **there**: the window comes to the front, dials and shows a short note at the
+bottom — no second window. Only when no AstCDR window is open does a small one appear that
+dials and closes again. Clicking a phone link in a browser tab, the browser asks once
+whether it may open the app — allow it. The app needs no button for any of this; inside the
+app the card therefore hides **Dial phone links here** (the app shares the browser's
+profile, so the button would make the *browser* keep phone links in its own tabs). Pressed
+it in the browser earlier? Press **Stop dialling here** — that removes only the browser's
+registration; the app keeps its phone links.
+
+The app window's close button (X) cannot be hidden or turned into *minimise* — that is up to
+the operating system. Minimise the panel instead of closing it. To guard against habit, the
+panel in the app asks before its window closes — the browser's own *Leave site?* dialog,
+which only appears once you have clicked something in the panel. Moving to another page via
+the menu does not ask. Switch it off per device under **Account → This device**. Closed
+anyway, the next phone link simply opens a small window.
+
 ### My speed dials
 
 With the right *Add own speed dials* (licensed version) you keep your **own** speed-dial
