@@ -956,8 +956,8 @@ Büro-PC bleibt, wie er ist). Nötig sind HTTPS und ein Browser, der das kann: S
 16.4 (als Home-Bildschirm-App ab iOS 18.4), Chrome, Edge. Kann deiner es nicht, sagt die Seite
 das.
 
-**Panel als App: vor dem Schließen nachfragen** (Vorgabe: an) lässt die installierte App
-nachfragen, bevor das Panel-Fenster zugeht — siehe *Telefon-Links* unten.
+**App: vor dem Schließen nachfragen** (Vorgabe: an) lässt die installierte App nachfragen,
+bevor ihr Fenster zugeht — siehe *Telefon-Links* unten.
 
 ### Telefon-Links
 
@@ -987,10 +987,12 @@ Links in seinen eigenen Tabs behalten). Früher im Browser gedrückt? **Nicht me
 drücken — das entfernt nur die Anmeldung im Browser, die App behält ihre Telefon-Links.
 
 Das Schließen-Kreuz (X) des App-Fensters lässt sich nicht ausblenden oder zu „Minimieren"
-umbauen — das bestimmt das Betriebssystem. Das Panel also minimieren statt schließen. Gegen
-die Gewohnheit fragt das Panel in der App nach, bevor sein Fenster zugeht — mit dem Dialog
-des Browsers („Seite verlassen?"), der erst erscheint, wenn du im Panel schon etwas
-angeklickt hast. Der Wechsel auf eine andere Seite über das Menü fragt nicht. Abschaltbar je
+umbauen — das bestimmt das Betriebssystem. Die App also minimieren statt schließen. Gegen
+die Gewohnheit fragt die App nach, bevor ihr Fenster zugeht, auf jeder Seite (Panel, Liste,
+Kosten …) — mit dem Dialog des Browsers („Seite verlassen?"). Der Browser zeigt ihn erst,
+wenn du auf der gerade offenen Seite schon etwas angeklickt oder getippt hast; App öffnen
+und gleich wieder schließen fragt nie — eine Schutzregel des Browsers, die keine Seite
+umgehen kann. Der Wechsel auf eine andere Seite über das Menü fragt nicht. Abschaltbar je
 Gerät unter **Konto → Dieses Gerät**. Trotzdem geschlossen, öffnet der nächste Telefon-Link
 einfach ein kleines Fenster.
 

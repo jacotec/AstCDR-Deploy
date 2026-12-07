@@ -897,8 +897,8 @@ tablet on the wall, say. It applies only to the browser you tick it in (your off
 stays as it is). It needs HTTPS and a browser that supports it: Safari from iOS 16.4 (as a
 home-screen app from iOS 18.4), Chrome, Edge. The page says so if yours cannot.
 
-**Panel as an app: ask before closing** (on by default) makes the installed app ask before
-the panel window closes — see *Phone links* below.
+**App: ask before closing** (on by default) makes the installed app ask before its window
+closes — see *Phone links* below.
 
 ### Phone links
 
@@ -926,10 +926,12 @@ it in the browser earlier? Press **Stop dialling here** — that removes only th
 registration; the app keeps its phone links.
 
 The app window's close button (X) cannot be hidden or turned into *minimise* — that is up to
-the operating system. Minimise the panel instead of closing it. To guard against habit, the
-panel in the app asks before its window closes — the browser's own *Leave site?* dialog,
-which only appears once you have clicked something in the panel. Moving to another page via
-the menu does not ask. Switch it off per device under **Account → This device**. Closed
+the operating system. Minimise the app instead of closing it. To guard against habit, the
+app asks before its window closes, on every page (panel, journal, costs …) — the browser's
+own *Leave site?* dialog. The browser only shows it once you have clicked or typed something
+on the page that is open; opening the app and closing it straight away never asks — a
+browser safeguard no page can get around. Moving to another page via the menu does not ask.
+Switch it off per device under **Account → This device**. Closed
 anyway, the next phone link simply opens a small window.
 
 ### My speed dials

@@ -6,6 +6,26 @@ What changed in each AstCDR release. AstCDR shows a notice when a newer version 
 Your `config.yaml` keeps working across updates — new settings always come with a default.
 A release that needs a manual step says so under **Action required**.
 
+## 2.1.5
+
+2026-12-07
+
+- **App asks before closing on every page:** the prompt before the app window closes now
+  comes on every page of the installed app (journal, costs, statistics, phonebook,
+  administration …), not only in the panel. The setting is now called **App: ask before
+  closing** (**Account → This device**). The browser only shows the prompt once you have
+  clicked or typed something on the page that is open — a browser safeguard no page can
+  get around.
+- **Allowlist names:** the CID prefix of the inbound route (`Zen:` …) is no longer copied
+  into the allowlist with a caller's name. With a name it piled up on every call
+  (`Zen:Zen:Bakery Smith`); a caller name that was nothing but the prefix could have been
+  written as the whole "name" — CallerID Superfecta would then return just that, and the
+  phone would show the prefix without the number. Names with a prefix now lose it
+  (`Zen:Bakery Smith` → `Bakery Smith`); such entries written by AstCDR earlier are
+  corrected on the next run (a bare prefix goes back to `automatically added`). The name
+  suggested when you save a journal number as a speed dial or phonebook entry drops the
+  prefix as well.
+
 ## 2.1.4
 
 2026-12-04
