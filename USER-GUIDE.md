@@ -249,6 +249,11 @@ Click any row to expand it. The detail view shows:
   no values are made up.
   With the right *Technical details* you additionally see the **SIP Call-ID** with a **Copy** button
   — paste it into your SIP tracer (e.g. Homer) — and the signaling and RTP addresses.
+  Channels that only rang (e.g. the other phones of a ring group) are listed below as
+  *Channels that did not answer*, with their Call-IDs. A call that was **not established**
+  (busy, rejected, unreachable, nobody answered) has no codec data; with *Technical details*
+  it shows *SIP Call-ID — Call not established* with a **Details** button that lists the
+  Call-IDs of its channels, so you can look up in Homer why it failed.
   Calls from a period when the listener was disconnected read *Codec data not captured*;
   calls from before the capture was enabled show nothing.
 - **System / Context:** the played announcement and (with *Technical details*) the dialplan context.
@@ -700,6 +705,14 @@ extension as a dynamic agent. Your own agent entries need only the panel right; 
 else's need *Control queues*. For yourself, the coffee-cup button in the toolbar is the
 quickest way.
 
+**Maximum pause duration.** Your admin can limit how long a queue pause may last — per
+role, per user and per pause reason (see [Users & roles](#users--roles) and
+[Extensions](#extensions)). Then the tooltip of a paused agent says when the pause **ends
+automatically**. When the time is up, AstCDR ends the pause by itself in the affected
+queues, records it in the audit log and emails the owner of the extension. This works no
+matter how the pause was set — in the panel, by a team leader or with the phone's feature
+code.
+
 ### Conference rooms
 
 - **Join:** click a room (free or busy) and choose **Join conference** — or type the room
@@ -725,8 +738,9 @@ quickest way.
 - **Control the room** (right *Control conferences*, or you sit in the room as its leader):
   click a participant to **mute / unmute** or **remove** them; click the room header for
   **mute everyone** / **unmute everyone** (leaders stay audible), **lock / unlock** the room
-  (locked: nobody new can join, except leaders) and **end conference** (after a
-  confirmation everybody is disconnected, leaders too).
+  (locked: nobody new can join, except leaders; a **padlock** next to the participant count
+  shows it, also when a leader locked the room with the phone keys) and **end conference**
+  (after a confirmation everybody is disconnected, leaders too).
 
 ### Do-not-disturb and follow-me
 
@@ -1033,6 +1047,16 @@ numbers (`21`), ranges (`20-59`) and prefixes (`7*`); empty means all. A leading
 and everybody always sees their own extensions. For superadmins only the **Superadmin**
 role counts.
 
+**Maximum pause duration.** On the role page you can set how long an agent with this role
+may stay paused in a queue (hours and minutes, 5 minutes to 24 hours; empty = no setting).
+When the time is up, AstCDR ends the pause automatically, writes an audit log entry and
+emails the user (if they have an email address and email is configured). If a user has
+several roles with a value, the **longest** applies; for superadmins only the
+**Superadmin** role counts. On a user's page you can override it: **As roles**, **No
+limit** or an **own duration**. The limit applies to the user's own extensions; an
+extension of several users gets the longest of their values. A limit on the pause reason
+(Admin → Extensions) comes on top — the **shorter** one counts. Needs the operator panel.
+
 **Users tab.** SSO accounts appear after their first sign-in. Open a user to see their
 roles and OIDC groups from the last sign-in and to assign their **own extensions** — also
 virtual ones such as a voicemail box. A user with *own calls only* and no extension sees
@@ -1108,7 +1132,9 @@ In the order of the role page. *L* = licensed version only.
 *Right Settings.* Everything about the extensions as the panel uses them:
 
 - **Pause reasons (queues)** — the fixed choice an agent gets when pausing (one per line;
-  *no reason* is always offered).
+  *no reason* is always offered). Add **`= duration`** to end a pause with this reason
+  automatically, e.g. `Lunch = 1:00` (hours:minutes, 5 minutes to 24 hours). If the user
+  also has a maximum pause duration, the shorter one applies.
 - **Auto-answer templates** — the SIP header the panel sends to your own phone so it picks
   up by itself when you dial from the panel, one template per phone vendor (*Call-Info*
   fits Yealink, Snom, Grandstream and Fanvil). One template is the **Default for all

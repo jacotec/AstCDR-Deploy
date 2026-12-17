@@ -6,6 +6,29 @@ What changed in each AstCDR release. AstCDR shows a notice when a newer version 
 Your `config.yaml` keeps working across updates — new settings always come with a default.
 A release that needs a manual step says so under **Action required**.
 
+## 2.1.6
+
+2026-12-17
+
+- **Maximum pause duration for queue agents:** a forgotten queue pause no longer blocks
+  calls for hours. Set a maximum per **role** (the longest of a user's roles applies),
+  override it per **user** (*As roles*, *No limit* or an own duration) and give single
+  **pause reasons** a duration, e.g. `Lunch = 1:00` under Admin → Extensions (the
+  shorter limit counts). 5 minutes to 24 hours. When the time is up, AstCDR ends the pause
+  automatically, records it in the audit log and emails the owner of the extension; the
+  panel shows when a pause ends. Works with the operator panel, however the pause was set.
+- **Call-IDs for calls that were not established:** a call that failed (busy,
+  rejected, unreachable, nobody answered) now shows **SIP Call-ID** with a **Details**
+  button in the call details, listing the Call-ID and signaling address of each
+  channel, ready to paste into Homer. Answered calls additionally list the channels
+  that only rang (e.g. the other phones of a ring group). Needs codec capture and the
+  right *Technical details*; applies to calls made after the update.
+- **Panel: locked conference rooms:** after **Lock room** the room now shows a padlock
+  next to the participant count, and its menu offers **Unlock room**. Before, the panel
+  did not notice the lock (Asterisk reports it to no one), so the room could not be
+  unlocked from the panel. A room a leader locked with the phone keys shows the padlock
+  within five minutes.
+
 ## 2.1.5
 
 2026-12-07

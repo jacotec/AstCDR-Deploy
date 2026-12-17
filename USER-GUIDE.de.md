@@ -258,6 +258,12 @@ Ein Klick auf eine Zeile klappt sie auf. Die Detailansicht zeigt:
   Mit dem Recht *Technische Details* siehst du zusätzlich die **SIP-Call-ID** mit einem
   Knopf **Kopieren** — zum Einfügen in deinen SIP-Tracer (z. B. Homer) — sowie die
   Signalisierungs- und RTP-Adressen.
+  Kanäle, die nur geklingelt haben (z. B. die übrigen Telefone einer Ringgruppe), stehen
+  darunter als *Nicht angenommene Kanäle*, mit ihren Call-IDs. Ein Anruf, der **nicht
+  zustande kam** (besetzt, abgelehnt, nicht erreichbar, niemand nahm ab), hat keine
+  Codec-Daten; mit *Technische Details* zeigt er *SIP-Call-ID — Anruf kam nicht zustande*
+  mit einem Knopf **Details**, der die Call-IDs seiner Kanäle auflistet — so findest du in
+  Homer, woran es lag.
   Anrufe aus einem Zeitraum, in dem der Listener getrennt war, zeigen *Codec-Daten nicht
   erfasst*; Anrufe von vor dem Einschalten der Erfassung zeigen nichts.
 - **System / Kontext:** die gespielte Ansage und (mit *Technische Details*) der
@@ -746,6 +752,14 @@ dynamischen Agent führt. Für deine eigenen Agent-Einträge reicht das Panel-Re
 aller anderen brauchst du *Queues steuern*. Für dich selbst ist der Kaffeetassen-Knopf in
 der Werkzeugleiste der schnellste Weg.
 
+**Maximale Pausendauer.** Dein Admin kann begrenzen, wie lange eine Queue-Pause dauern darf
+— je Rolle, je Benutzer und je Pausengrund (siehe [Benutzer & Rollen](#benutzer--rollen) und
+[Nebenstellen](#nebenstellen)). Dann steht im Tooltip eines pausierten Agents, wann die
+Pause **automatisch endet**. Ist die Zeit um, hebt AstCDR die Pause in den betroffenen
+Queues selbst auf, trägt das ins Protokoll ein und schickt dem Besitzer der Nebenstelle eine
+Mail. Das gilt unabhängig davon, wie pausiert wurde — im Panel, durch einen Teamleiter oder
+mit der Kennzahl am Telefon.
+
 ### Konferenzräume
 
 - **Beitreten:** Klick einen Raum an (frei oder belegt) und wähle **Konferenz beitreten** —
@@ -771,8 +785,10 @@ der Werkzeugleiste der schnellste Weg.
 - **Den Raum steuern** (Recht *Konferenzen steuern*, oder du sitzt als Leiter im Raum):
   Klick einen Teilnehmer an zum **Stummschalten / Freigeben** oder **Hinauswerfen**; klick
   den Raumkopf für **Alle stummschalten** / **Alle freigeben** (Leiter bleiben hörbar),
-  **Raum sperren / Raum entsperren** (gesperrt: niemand Neues kann beitreten, außer Leitern)
-  und **Konferenz beenden** (nach einer Bestätigung werden alle getrennt, auch Leiter).
+  **Raum sperren / Raum entsperren** (gesperrt: niemand Neues kann beitreten, außer Leitern;
+  ein **Schloss** neben der Teilnehmerzahl zeigt das an, auch wenn ein Leiter den Raum über
+  die Telefontasten gesperrt hat) und **Konferenz beenden** (nach einer Bestätigung werden
+  alle getrennt, auch Leiter).
 
 ### Nicht stören und Follow-Me
 
@@ -1094,6 +1110,17 @@ zeigt 20–29 ohne 23 (auch `-20-29`, `-7*`). Mehrere Rollen werden zusammengez�
 davon zeigt, ist sichtbar), und jeder sieht immer seine eigenen Nebenstellen. Für
 Superadmins zählt nur die Rolle **Superadmin**.
 
+**Maximale Pausendauer.** Auf der Seite einer Rolle legst du fest, wie lange ein Agent mit
+dieser Rolle in einer Queue pausiert bleiben darf (Stunden und Minuten, 5 Minuten bis 24
+Stunden; leer = keine Angabe). Ist die Zeit um, hebt AstCDR die Pause automatisch auf,
+schreibt einen Eintrag ins Protokoll und schickt dem Benutzer eine Mail (wenn er eine
+E-Mail-Adresse hat und der Mailversand eingerichtet ist). Hat ein Benutzer mehrere Rollen mit
+Wert, gilt der **längste**; für Superadmins zählt nur die Rolle **Superadmin**. Auf der
+Seite eines Benutzers lässt sich das überschreiben: **Wie Rollen**, **Keine Begrenzung**
+oder eine **eigene Dauer**. Die Grenze gilt für die eigenen Nebenstellen des Benutzers; eine
+Nebenstelle mehrerer Benutzer bekommt den längsten ihrer Werte. Eine Grenze am Pausengrund
+(Admin → Nebenstellen) kommt dazu — es zählt die **kürzere**. Braucht das Operator-Panel.
+
 **Reiter Benutzer.** SSO-Konten erscheinen nach ihrer ersten Anmeldung. Öffne einen Benutzer,
 um seine Rollen und OIDC-Gruppen aus der letzten Anmeldung zu sehen und ihm seine **eigenen
 Nebenstellen** zuzuweisen — auch virtuelle wie eine Voicemail-Box. Ein Benutzer mit *nur
@@ -1171,7 +1198,9 @@ In der Reihenfolge der Rollenseite. *L* = nur lizenzierte Version.
 *Recht Einstellungen.* Alles rund um die Nebenstellen, wie das Panel sie nutzt:
 
 - **Pausengründe (Queues)** — die feste Auswahl, die ein Agent beim Pausieren bekommt (einer
-  pro Zeile; *ohne Grund* steht immer zur Wahl).
+  pro Zeile; *ohne Grund* steht immer zur Wahl). Mit **`= Dauer`** dahinter endet eine Pause
+  mit diesem Grund automatisch, z. B. `Mittag = 1:00` (Stunden:Minuten, 5 Minuten bis 24
+  Stunden). Hat der Benutzer zusätzlich eine maximale Pausendauer, gilt die kürzere.
 - **Auto-Answer-Vorlagen** — der SIP-Header, den das Panel an dein eigenes Telefon schickt,
   damit es von selbst abhebt, wenn du aus dem Panel wählst, eine Vorlage pro
   Telefonhersteller (*Call-Info* passt für Yealink, Snom, Grandstream und Fanvil). Eine
