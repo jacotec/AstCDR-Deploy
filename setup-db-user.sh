@@ -14,6 +14,10 @@
 #
 # Non-interactive (used by install.sh): ASTCDR_DB_PASSWORD=<password> ./setup-db-user.sh
 # sets exactly this password, asks nothing and does not touch .env.
+#
+# Non-interactive refresh (used by the installer's update): ASTCDR_DB_KEEP=1 ./setup-db-user.sh
+# keeps the password, only adds missing grants and asks nothing. If the user does not
+# exist here, it changes nothing and exits with code 3.
 set -euo pipefail
 
 DB_USER="cdrjournal_ro"
@@ -25,8 +29,25 @@ echo
 # --- 1) Password: keep the existing one, type one, or generate one -------------
 KEEP=0
 PRESET_PW="${ASTCDR_DB_PASSWORD:-}"
-EXISTS="$(mysql -N -e "SELECT COUNT(*) FROM mysql.user WHERE user='$DB_USER' AND host='localhost'" 2>/dev/null || echo 0)"
-if [ -n "$PRESET_PW" ]; then
+EXISTS_SQL="SELECT COUNT(*) FROM mysql.user WHERE user='$DB_USER' AND host='localhost'"
+if [ "${ASTCDR_DB_KEEP:-}" = "1" ]; then
+  if ! EXISTS="$(mysql -N -e "$EXISTS_SQL")"; then
+    echo "ERROR: could not talk to MariaDB as root — grants not refreshed."
+    exit 1
+  fi
+  if [ "${EXISTS:-0}" = "0" ]; then
+    echo "User '$DB_USER'@'localhost' does not exist here — nothing changed."
+    exit 3
+  fi
+  KEEP=1
+  EXISTS_SQL=""
+fi
+if [ -n "$EXISTS_SQL" ]; then
+  EXISTS="$(mysql -N -e "$EXISTS_SQL" 2>/dev/null || echo 0)"
+fi
+if [ "$KEEP" = "1" ]; then
+  : # refresh only (installer update)
+elif [ -n "$PRESET_PW" ]; then
   : # password comes from the installer
 elif [ "${EXISTS:-0}" != "0" ]; then
   read -rp "User '$DB_USER' already exists. Keep its current password and only add missing grants? [Y/n] " ANS
@@ -34,10 +55,10 @@ elif [ "${EXISTS:-0}" != "0" ]; then
 fi
 
 PW=""
-if [ -n "$PRESET_PW" ]; then
-  PW="$PRESET_PW"
-elif [ "$KEEP" = "1" ]; then
+if [ "$KEEP" = "1" ]; then
   echo "-> keeping the current password (SOURCE_DB_PASSWORD in .env stays valid)."
+elif [ -n "$PRESET_PW" ]; then
+  PW="$PRESET_PW"
 else
 read -rsp "Password for '$DB_USER' (Enter = auto-generate, recommended): " PW1; echo
 if [ -z "$PW1" ]; then
@@ -107,7 +128,7 @@ mysql -e "FLUSH PRIVILEGES" 2>/dev/null || true
 echo
 
 # --- 3) Offer to write it into .env -------------------------------------------
-if [ -n "$PRESET_PW" ]; then
+if [ "$KEEP" != "1" ] && [ -n "$PRESET_PW" ]; then
   exit 0             # the installer writes .env itself
 fi
 if [ "$KEEP" = "1" ]; then

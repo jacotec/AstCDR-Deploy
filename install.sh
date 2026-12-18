@@ -231,6 +231,21 @@ ensure_host_state() {
   fi
 }
 
+# A new release may need new grants. Only adds them, keeps the password (.env stays valid)
+# and asks nothing; a failure never stops the update — the new version still starts.
+refresh_grants() {
+  [ -S "$SOCKET" ] && command -v mysql >/dev/null 2>&1 && [ -x ./setup-db-user.sh ] || return 0
+  info "Refreshing the database grants (setup-db-user.sh)"
+  local rc=0
+  ASTCDR_DB_KEEP=1 ./setup-db-user.sh || rc=$?
+  case "$rc" in
+    0) ;;
+    3) say "  AstCDR does not use '$DB_USER'@'localhost' here — nothing to refresh." ;;
+    *) warn "Could not refresh the database grants — run 'sudo ./setup-db-user.sh' later."
+       say "  The update continues; parts that need new grants may show numbers instead of names." ;;
+  esac
+}
+
 do_update() {
   cd "$DIR"
   local img cur new
@@ -261,11 +276,7 @@ do_update() {
   ensure_host_state
   info "Pulling the remaining images"
   docker compose pull
-  if [ -S "$SOCKET" ] && command -v mysql >/dev/null 2>&1 && [ -x ./setup-db-user.sh ]; then
-    if ask_yn "Refresh the database grants (setup-db-user.sh; a new release may need new ones)?" Y; then
-      ./setup-db-user.sh
-    fi
-  fi
+  refresh_grants
   info "Restarting AstCDR"
   docker compose up -d
   say

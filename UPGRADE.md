@@ -22,7 +22,8 @@ It recognises the installation and, before switching anything:
    the password of the automatic backup if one is set, otherwise it asks for one;
 
 then pulls the new startup files, fixes what a release needs on the host (folders,
-permissions), refreshes the database grants and restarts. Use the one-liner rather than an
+permissions), refreshes the database grants (without asking: it keeps the password, so
+`.env` stays valid, and only adds what is missing) and restarts. Use the one-liner rather than an
 old `./install.sh` in the folder — it always brings the newest update steps.
 
 **By hand** (the same without the checks — make a backup first under Administration →
@@ -31,6 +32,7 @@ Backup):
 ```bash
 cd /opt/astcdr
 git pull                   # fetch the new startup files (compose, scripts, docs)
+ASTCDR_DB_KEEP=1 ./setup-db-user.sh   # add new database grants (FreePBX host, as root)
 docker compose pull        # fetch the newest image
 docker compose up -d       # recreate containers with it
 ```

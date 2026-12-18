@@ -6,6 +6,15 @@ What changed in each AstCDR release. AstCDR shows a notice when a newer version 
 Your `config.yaml` keeps working across updates — new settings always come with a default.
 A release that needs a manual step says so under **Action required**.
 
+## Unreleased
+
+- **Fewer questions when updating with the installer:** the update refreshes the
+  database grants without asking. It keeps the password of the read-only database user
+  (so `.env` stays valid) and only adds missing grants. If that fails, the update goes on
+  with a warning instead of stopping before the restart. Run by hand,
+  `setup-db-user.sh` asks as before; `ASTCDR_DB_KEEP=1 ./setup-db-user.sh` refreshes
+  without questions.
+
 ## 2.1.6
 
 2026-12-17
