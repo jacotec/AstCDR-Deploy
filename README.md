@@ -7,6 +7,7 @@ fragments. The **operator panel** shows the whole PBX live and lets you dial, tr
 park and pick up calls from the browser.
 
 🌐 **Homepage:** [jacotec.de/en/astcdr](https://jacotec.de/en/astcdr/) — overview, screenshots and news.
+💬 **Support & questions:** [AstCDR forum](https://awsf.de/c/astcdr/astcdr-english/).
 
 This repo contains **only the startup files** (no sources). The container images
 are pulled from the public registry `ghcr.io/jacotec/astcdr` automatically
@@ -159,6 +160,13 @@ whatsoever.
 <a href="https://buymeacoffee.com/jacotec" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height="48"></a>
 
 More details: [LICENSE.md](LICENSE.md).
+
+## Support & questions
+
+Questions, problems or ideas? Ask in the **[AstCDR forum](https://awsf.de/c/astcdr/astcdr-english/)** — other users read
+along there too, and answers help everyone who runs into the same thing. Please include
+your AstCDR version (shown at the bottom of every page) and, for problems, the relevant
+`docker compose logs`.
 
 ## Quick start
 

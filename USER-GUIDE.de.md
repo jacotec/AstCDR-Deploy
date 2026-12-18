@@ -5,7 +5,8 @@ Dies ist die Anleitung für den Alltag aller, die AstCDR nutzen, am Ende ergänz
 Verwaltungsseiten; Installation und Konfiguration sind getrennt beschrieben
 ([INSTALL.md](INSTALL.md), [CONFIGURATION.md](CONFIGURATION.md) — beide englisch). Das
 englische Original dieses Handbuchs ist [USER-GUIDE.md](USER-GUIDE.md). Einen Überblick
-über AstCDR gibt die [Homepage](https://jacotec.de/en/astcdr/) (englisch).
+über AstCDR gibt die [Homepage](https://jacotec.de/en/astcdr/) (englisch); Fragen
+beantwortet das [AstCDR-Forum](https://awsf.de/c/astcdr/).
 
 Was du siehst, hängt von deinen **Rechten** ab (vergibt ein Admin über Rollen, siehe
 [Benutzer & Rollen](#benutzer--rollen)) — ein Reiter oder Knopf, für den dir das Recht

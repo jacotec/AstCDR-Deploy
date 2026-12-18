@@ -447,4 +447,5 @@ Rebuild **only the call cache** (users and settings are kept):
 ---
 
 Still stuck? Collect `docker compose logs` for `cdrj-ingest` and `cdrj-web` around
-the time of the problem — they name the concrete cause in almost every case.
+the time of the problem — they name the concrete cause in almost every case. If that
+doesn't help, ask in the **[AstCDR forum](https://awsf.de/c/astcdr/astcdr-english/)** with your AstCDR version and those logs.

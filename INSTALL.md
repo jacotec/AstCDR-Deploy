@@ -239,3 +239,4 @@ restored into newer versions.
 - **[LICENSE.md](LICENSE.md)** — remove the free-version limits.
 - **[UPGRADE.md](UPGRADE.md)** — keeping AstCDR up to date.
 - Problems? **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)**.
+- Questions? The **[AstCDR forum](https://awsf.de/c/astcdr/astcdr-english/)**.

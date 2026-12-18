@@ -5,7 +5,7 @@ This is the day-to-day guide for everyone using AstCDR, plus the admin pages at 
 installation and configuration are covered separately ([INSTALL.md](INSTALL.md),
 [CONFIGURATION.md](CONFIGURATION.md)). A German version is in
 [USER-GUIDE.de.md](USER-GUIDE.de.md). An overview of AstCDR is on the
-[homepage](https://jacotec.de/en/astcdr/).
+[homepage](https://jacotec.de/en/astcdr/); questions go to the [AstCDR forum](https://awsf.de/c/astcdr/astcdr-english/).
 
 What you see depends on your **rights** (set by an admin in roles, see
 [Users & roles](#users--roles)) — a tab or button you have no right for is simply not
