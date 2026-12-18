@@ -8,7 +8,7 @@ forever.
 
 ## Support AstCDR ☕
 
-AstCDR is built and maintained by one developer in his own time. If it's useful to
+AstCDR ([homepage](https://jacotec.de/en/astcdr/)) is built and maintained by one developer in his own time. If it's useful to
 you, a small donation keeps it maintained and new features coming:
 
 For a donation of **€50 or more**, I'll issue you a license that removes the free

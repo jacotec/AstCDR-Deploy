@@ -4,7 +4,8 @@ So arbeitest du mit AstCDR — Anruf-Journal, Kosten, Statistik und Operator-Pan
 Dies ist die Anleitung für den Alltag aller, die AstCDR nutzen, am Ende ergänzt um die
 Verwaltungsseiten; Installation und Konfiguration sind getrennt beschrieben
 ([INSTALL.md](INSTALL.md), [CONFIGURATION.md](CONFIGURATION.md) — beide englisch). Das
-englische Original dieses Handbuchs ist [USER-GUIDE.md](USER-GUIDE.md).
+englische Original dieses Handbuchs ist [USER-GUIDE.md](USER-GUIDE.md). Einen Überblick
+über AstCDR gibt die [Homepage](https://jacotec.de/en/astcdr/) (englisch).
 
 Was du siehst, hängt von deinen **Rechten** ab (vergibt ein Admin über Rollen, siehe
 [Benutzer & Rollen](#benutzer--rollen)) — ein Reiter oder Knopf, für den dir das Recht

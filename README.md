@@ -6,6 +6,8 @@ Call legs are folded per `linkedid` into one logical row, so you read calls, not
 fragments. The **operator panel** shows the whole PBX live and lets you dial, transfer,
 park and pick up calls from the browser.
 
+🌐 **Homepage:** [jacotec.de/en/astcdr](https://jacotec.de/en/astcdr/) — overview, screenshots and news.
+
 This repo contains **only the startup files** (no sources). The container images
 are pulled from the public registry `ghcr.io/jacotec/astcdr` automatically
 on start.
@@ -182,6 +184,9 @@ docker compose up -d
 Then open your `base_url` in a browser and log in. Full details: **[INSTALL.md](INSTALL.md)**.
 
 ## Documentation
+
+An overview of AstCDR is on the **[homepage](https://jacotec.de/en/astcdr/)**; the documents below are the
+reference for installing and running it.
 
 | Document | What it covers |
 |----------|----------------|
