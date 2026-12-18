@@ -6,8 +6,25 @@ What changed in each AstCDR release. AstCDR shows a notice when a newer version 
 Your `config.yaml` keeps working across updates — new settings always come with a default.
 A release that needs a manual step says so under **Action required**.
 
-## Unreleased
+## 2.2.0
 
+2026-12-18
+
+- **SIP trace — replaces Homer (licensed version):** Asterisk sends its SIP signalling to
+  AstCDR via HEP (new container `cdrj-hep`). In the journal, every call gets a **Show SIP
+  flow** button in its details: a ladder diagram of all legs (trunk, Asterisk, phones),
+  click an arrow to read the SIP message as raw text. **Export** a call as text (ready to
+  hand over for analysis, credentials masked), as a PDF with the coloured ladder diagram and
+  every message, or as `.pcap` for Wireshark. A new **SIP**
+  view searches all SIP traffic by time, number/extension, trunk, IP, device, method,
+  response and Call-ID — no Grafana. Retention is set separately for calls and for
+  keepalives/registrations; AstCDR can forward everything unchanged to an existing Homer.
+  The RTCP voice-quality reports are stored too and can be shown with one click (hidden by default); reports
+  a provider sends from a separate media server appear in that provider's column.
+  Set up under **Administration → SIP trace**; visible to roles with the new right
+  **SIP trace**. See [CONFIGURATION.md](CONFIGURATION.md#sip-trace-licensed-version).
+  **Action required:** run the installer (or `docker compose up -d`) so the new
+  container starts, then create `/etc/asterisk/hep.conf` as shown on the admin page.
 - **Fewer questions when updating with the installer:** the update refreshes the
   database grants without asking. It keeps the password of the read-only database user
   (so `.env` stays valid) and only adds missing grants. If that fails, the update goes on

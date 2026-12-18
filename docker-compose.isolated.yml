@@ -145,6 +145,27 @@ services:
       - "${LDAPS_PORT:-3636}:3636"
     networks: [internal]
 
+  # SIP trace (optional, licensed; idles until switched on under Admin -> SIP trace). In this
+  # network set the listen address there to 0.0.0.0 (port 9060) and choose the host port via
+  # HEP_PORT in .env; point Asterisk's hep.conf capture_address at this host.
+  cdrj-hep:
+    image: ${CDRJ_IMAGE:-ghcr.io/jacotec/astcdr:latest}
+    restart: unless-stopped
+    command: ["python", "-m", "app.hep"]
+    env_file: [.env]
+    environment:
+      CACHE_DB_HOST: cdrj-postgres
+      CACHE_DB_PORT: "5432"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./license:/app/license:ro   # license folder (SIP trace is a licensed feature)
+    depends_on:
+      cdrj-postgres:
+        condition: service_healthy
+    ports:
+      - "${HEP_PORT:-9060}:9060/udp"
+    networks: [internal]
+
 volumes:
   pgdata: {}
 

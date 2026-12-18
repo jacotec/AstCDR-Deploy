@@ -775,6 +775,66 @@ under **Admin → Phone books → LDAP server for phones**:
   hits (switch it off again afterwards — phones search on every key press). Only with a
   valid licence.
 
+## SIP trace (licensed version)
+
+AstCDR can replace **Homer**: Asterisk sends a copy of every SIP message it sends or
+receives via **HEP** (UDP) to the `cdrj-hep` container. AstCDR stores the messages,
+assigns them to the calls in the journal and draws each call as a **ladder diagram**. There
+is no `config.yaml` block: everything is set under **Administration → SIP trace**. The
+container idles until SIP trace is switched on there and a valid license is present.
+
+**1. In AstCDR** (Administration → SIP trace):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Switched on | off | Open the HEP port. |
+| Listen address | `127.0.0.1` | Keep it when AstCDR runs on the FreePBX itself: nothing is exposed. Use `0.0.0.0` if another machine sends (then open the UDP port in the FreePBX firewall). |
+| UDP port | `9060` | The usual HEP port. |
+| Allowed senders | empty = all | Addresses/networks (CIDR) that may send. Set this when listening on `0.0.0.0`. |
+| HEP password | none | Must match `capture_password` in `hep.conf`. Packets with another password are rejected. |
+| Retention: calls | 14 days | INVITE dialogs incl. BYE/CANCEL/ACK/REFER/INFO/UPDATE/PRACK. |
+| Retention: rest | 2 days | OPTIONS, REGISTER, SUBSCRIBE/NOTIFY, PUBLISH, MESSAGE — usually most of the traffic. `0` = do not store at all. |
+| Store RTCP reports | on | The voice-quality reports Asterisk sends via HEP (`res_hep_rtcp.so`, about one every 5 s per direction), kept as long as calls. They appear as dashed arrows in the ladder and can be hidden there. |
+| Forward to Homer | empty | `host:port`. Asterisk only knows ONE HEP target; AstCDR forwards every packet unchanged, so Homer can keep running in parallel. |
+| PBX addresses | learned | The ladder highlights the Asterisk column. AstCDR learns the PBX addresses itself (the address involved in almost every message); add more here if needed. |
+
+**2. In Asterisk** — create `/etc/asterisk/hep.conf` (FreePBX does not manage or overwrite
+it; the admin page shows it filled in):
+
+```ini
+[general]
+enabled = yes
+capture_address = 127.0.0.1:9060
+capture_password =            ; same as in AstCDR, or empty
+capture_id = 1
+;capture_name = pbx            ; optional: node name for Homer, forwarded unchanged
+uuid_type = call-id
+```
+
+Then `asterisk -rx "module reload res_hep.so"`. FreePBX 17 loads `res_hep.so`,
+`res_hep_pjsip.so` and `res_hep_rtcp.so` by default; check with
+`asterisk -rx "module show like hep"`. If Homer
+was the target so far, point `capture_address` at AstCDR and enter Homer under *Forward to
+Homer*.
+
+**How calls are matched:** with the [codec capture](#ami--codec--media-capture-optional)
+(`ami` block) AstCDR knows the SIP Call-ID of every channel of a call and shows exactly the
+right legs. Without it, AstCDR falls back to INVITE dialogs in the call's time window whose
+number matches; the page labels this *matched by time and number*.
+
+**Who sees it:** the new right **SIP trace** (journal area, starts switched off in every
+role). SIP messages contain numbers, IP addresses and authentication headers, so the
+right is separate from *Technical details*. Exports are logged in the audit log.
+
+**Storage and backup:** the messages are kept in the database (`sip_messages`) and deleted
+hourly after the retention period. SIP trace data is **not** part of the backup. The admin
+page shows the number of messages and the space they take.
+
+**Isolated compose** (`docker-compose.isolated.yml`): set the listen address to `0.0.0.0`,
+keep port 9060, and choose the host port with `HEP_PORT` in `.env` (default 9060/udp).
+
+Log: `docker compose logs -f cdrj-hep`.
+
 ## `updates` — new version notice
 
 ```yaml

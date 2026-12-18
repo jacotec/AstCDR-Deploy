@@ -227,6 +227,10 @@ Ein Klick auf eine Zeile klappt sie auf. Die Detailansicht zeigt:
 - **Aufnahmen** (lizenzierte Version, mit einem Aufnahme-Recht): jede Aufnahmedatei des
   Anrufs, mit einem Knopf, der sie in der [Aufnahme-Seitenleiste](#aufnahmen) öffnet;
   gelöschte sind als *Aufnahme gelöscht* aufgeführt, mit Angabe, wer sie wann gelöscht hat.
+- **SIP-Trace** (lizenzierte Version, Recht *SIP-Trace*): **SIP-Ablauf anzeigen** öffnet das
+  [SIP-Leiterdiagramm](#sip-trace) des Anrufs. Wo eine SIP-Call-ID steht (Mediendetails,
+  Admins), öffnet **Trace** neben *Kopieren* den Ablauf nur dieses Legs. Nicht im
+  PDF/Ausdruck.
 - **Beendigungsgrund:** warum der Anruf endete, im Klartext, sobald es etwas anderes als
   ein normales Auflegen war — z. B. *Kein Anschluss unter dieser Nummer*, *Teilnehmer
   besetzt*, *Anruf abgelehnt* (aus dem ITU-T-Q.850-Cause des Netzbetreibers). Hat der
@@ -517,6 +521,65 @@ alle ohne Nextcloud oder Active Directory oder für Nummern, die sonst nirgends 
   fertig) und das Feld für die Nummer — Handynummern sind als *Mobil* vorgewählt. Ist das
   gewählte Feld schon belegt, wähle **Ersetzen** oder **Dazu (beide behalten)**. Das
   Journal zeigt den neuen Namen sofort.
+
+---
+
+## SIP-Trace
+
+*Lizenzierte Version, Recht SIP-Trace, eingerichtet unter Verwaltung → SIP-Trace.*
+
+AstCDR zeichnet die SIP-Signalisierung der Telefonanlage auf (wie Homer, ohne Grafana).
+
+**Aus einem Anruf:** den Anruf im Journal aufklappen und **SIP-Ablauf anzeigen** klicken. Die
+Seite wechselt zum **Leiterdiagramm** (**← Zurück** führt zum Journal zurück): eine Spalte je Teilnehmer — Amt bzw. Telefon (mit
+Endpunkt-Namen und IP:Port), **Asterisk** in der Mitte — und ein Pfeil je SIP-Nachricht,
+von oben nach unten in zeitlicher Reihenfolge. Farben: Anfragen blau, 1xx grau, 2xx grün,
+3xx gelb, 4xx–6xx rot; *(SDP)* kennzeichnet Nachrichten mit Medienbeschreibung. Links stehen
+die Uhrzeit (ms) und der Abstand zur vorigen Nachricht.
+
+- Auf einem breiten Bildschirm scrollen Diagramm und Nachrichtenfeld unabhängig
+  voneinander; die Spaltenköpfe bleiben oben stehen.
+- **Pfeil anklicken** zeigt rechts die komplette SIP-Nachricht, Kopfzeilen und SDP
+  hervorgehoben. **↑ / ↓** (oder die Knöpfe) blättern durch die Nachrichten; **Kopieren**
+  kopiert sie.
+- **RTCP:** Die Sprachqualitäts-Berichte des Anrufs (gesendete und verlorene Pakete,
+  Jitter) sind zunächst ausgeblendet, damit nur die Signalisierung zu sehen ist. **RTCP
+  einblenden** zeigt sie als gestrichelte graue Pfeile im Diagramm sowie im Text- und
+  PDF-Export; die Wahl merkt sich der Browser.
+- **Legs:** Ein Anruf besteht meist aus mehreren SIP-Dialogen (Amt ↔ Asterisk, Asterisk ↔
+  Telefon, dazu jedes Telefon, das nur geklingelt hat). Jedes Leg hat eine Farbe; über dem
+  Diagramm lässt es sich per Haken ausblenden.
+- *exakt zugeordnet* heißt: AstCDR kannte die SIP-Call-IDs des Anrufs (Codec-Erfassung ist
+  eingerichtet). *zugeordnet über Zeit und Nummer* ist eine Näherung — es können fremde
+  Dialoge dabei sein.
+- **Export Text** speichert den ganzen Anruf als Textdatei: Zusammenfassung, Legs,
+  Teilnehmer, Ablauf, danach jede Nachricht vollständig. Das ist das Format, um einen Anruf
+  zur Analyse weiterzugeben (an den Provider, einen Kollegen oder eine KI). **Export PDF**
+  ist dasselbe als Dokument zum Lesen oder Drucken: das Diagramm mit farbigen Pfeilen
+  (die Endpunkte stehen auf jeder Seite oben), danach jede Nachricht
+  vollständig — eine Nachricht läuft nur dann auf die nächste Seite, wenn sie selbst länger
+  als eine Seite ist. Ein Klick auf einen Pfeil im PDF springt zu seiner Nachricht.
+  **Export pcap** öffnet sich in Wireshark (*Telefonie → SIP-Flüsse*); RTCP ist dort nie
+  enthalten, weil Asterisk es an AstCDR nur als Auswertung schickt, nicht als echtes
+  Paket. Mit **Anmeldedaten maskieren** (vorgewählt, im Browser gemerkt) wird die
+  Digest-Antwort der `Authorization`-Kopfzeilen (`response="…"`, aus der sich ein
+  SIP-Passwort erraten ließe) in der Anzeige, beim Kopieren einer Nachricht und in allen
+  Exporten unkenntlich gemacht.
+
+**SIP-Suche:** Die Ansicht **SIP** in der Kopfzeile listet SIP-Dialoge (eine Zeile je
+Call-ID), neueste zuerst. Filter: Zeitraum (Vorgabe: die letzte Stunde), Art (Anrufe,
+Registrierungen, Keepalives, Abos, Nachrichten, alles), Nummer/Nebenstelle, Amt/Endpunkt,
+IP-Adresse, Gerät (User-Agent), Methode (mehrere anhakbar, z. B. REGISTER und SUBSCRIBE;
+*Alle* heißt keine Einschränkung — passt eine gewählte Methode nicht zur gewählten Art,
+springt die Art auf *Alles*), Antwort (`4xx` oder ein Code wie `486`) und
+Call-ID. Ein Klick auf die Uhrzeit öffnet das Leiterdiagramm; mehrere Zeilen anhaken und
+**Ausgewählte zusammen öffnen** zeigt sie in einem Diagramm; **Anruf** springt zum ganzen
+Ablauf des Anrufs. Unter der Liste: der Seitennavigator und *pro Seite* (50, 100, 250
+oder 500 — wird für dein Konto gemerkt). **← Zurück zur Suche** auf der Diagrammseite bringt dich mit deinen
+Filtern zur Liste zurück.
+
+Aufbewahrt werden die Nachrichten so lange, wie der Administrator eingestellt hat (Vorgabe
+14 Tage für Anrufe, 2 Tage für Keepalives und Registrierungen).
 
 ---
 
@@ -1028,7 +1091,7 @@ ist, erscheint nur einmal. Auch ein Admin kann deine Liste einsehen und ändern.
 Benutzer mit mindestens einem Admin-Recht bekommen ein **Zahnrad**-Symbol in der Kopfzeile.
 Es öffnet den ersten Verwaltungsbereich, den sie nutzen dürfen; Reiter oben wechseln
 zwischen **Einstellungen**, **Benutzer & Rollen**, **Nebenstellen**, **Telefonbücher**,
-**Kurzwahlen**, **Protokoll**, **Datensicherung** und **Updates** — jeder Reiter nur mit
+**Kurzwahlen**, **SIP-Trace**, **Protokoll**, **Datensicherung** und **Updates** — jeder Reiter nur mit
 seinem Recht (*Einstellungen* für Einstellungen, Nebenstellen, Telefonbücher und Kurzwahlen;
 Datensicherung nur für Superadmins). **Zurück** bringt dich auf diesen Seiten (und auf deiner
 Kontoseite) zur Seite, von der du kamst — Journal, Panel, Statistik oder Kosten.
@@ -1169,6 +1232,7 @@ In der Reihenfolge der Rollenseite. *L* = nur lizenzierte Version.
 | | Export (CSV/PDF) | Exporte von Journal, Kosten und Statistik — im Umfang der Journal-Rechte. |
 | | Kosten sehen | Kostenspalten, die Kostenseite und Kosten im Ausdruck. |
 | | Technische Details | Cause-Nummer, Dialplan-Kontext, SIP-Call-ID und Adressen in den Anrufdetails. |
+| | SIP-Trace *(L)* | Der [SIP-Ablauf](#sip-trace) der Anrufe, die SIP-Suche und deren Exporte. Enthält Nummern, IP-Adressen und Anmelde-Header. |
 | Statistik | Statistik | Die Statistik-Seite — im Umfang der Journal-Rechte. |
 | Operator-Panel *(L)* | Panel öffnen | Das Panel mit den sichtbaren Nebenstellen, Queues und Ämtern; Agents pausieren sich und melden sich selbst an/ab. |
 | | Wählen | Vom eigenen Arbeitsplatz aus wählen, Konferenzräumen beitreten. |
@@ -1262,6 +1326,15 @@ Telefon. Feld für Feld: [CONFIGURATION.md → Phone books](CONFIGURATION.md#pho
   sonst weist die Seite darauf hin.
 
 Änderungen stehen im Protokoll.
+
+### SIP-Trace
+
+*Recht Einstellungen, lizenzierte Version.* HEP-Empfänger einschalten, Adresse, Port,
+erlaubte Absender, optional ein HEP-Passwort, die Aufbewahrung und optional die
+Weiterleitung an Homer einstellen. Die Karte darunter zeigt, ob der Dienst `cdrj-hep`
+läuft, was er empfangen hat und wie viel gespeichert ist; die letzte Karte zeigt die
+`hep.conf` für Asterisk. Einzelheiten: [CONFIGURATION.md](CONFIGURATION.md#sip-trace-licensed-version)
+(englisch).
 
 ### Protokoll
 

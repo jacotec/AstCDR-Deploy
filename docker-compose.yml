@@ -137,5 +137,21 @@ services:
       cdrj-postgres:
         condition: service_healthy
 
+  # SIP trace (optional, licensed): HEPv3 receiver that replaces Homer. Idles until it is
+  # switched on under Admin -> SIP trace. Host mode: the UDP port set there (default
+  # 127.0.0.1:9060) is a port of this machine. See CONFIGURATION.md -> SIP trace.
+  cdrj-hep:
+    image: ${CDRJ_IMAGE:-ghcr.io/jacotec/astcdr:latest}
+    restart: unless-stopped
+    network_mode: host
+    command: ["python", "-m", "app.hep"]
+    env_file: [.env]
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./license:/app/license:ro   # license folder (SIP trace is a licensed feature)
+    depends_on:
+      cdrj-postgres:
+        condition: service_healthy
+
 volumes:
   pgdata: {}

@@ -220,6 +220,10 @@ Click any row to expand it. The detail view shows:
 - **Recordings** (licensed version, with a recordings right): every recording file of the
   call, with a button that opens them in the [recordings sidebar](#recordings); deleted
   ones are listed as *Recording deleted* with who deleted it and when.
+- **SIP trace** (licensed version, right *SIP trace*): **Show SIP flow** opens the
+  [SIP ladder diagram](#sip-trace) of the call. Wherever a SIP Call-ID is shown (media
+  details, admins), **Trace** next to *Copy* opens the flow of just that leg. Not part of
+  the PDF/print.
 - **Termination cause:** why the call ended, in plain language, whenever it's something
   other than a normal hang-up — e.g. *Number not in service*, *User busy*, *Call
   rejected* (from the carrier's ITU-T Q.850 cause). If the caller hung up while dialling,
@@ -490,6 +494,59 @@ a Nextcloud or Active Directory, or for numbers that belong nowhere else.*
   existing entry** (search, pick, done), and which field the number goes into — mobile
   numbers are pre-selected as *Mobile*. If the chosen field is already filled, choose
   **Replace** or **Add (keep both)**. The journal shows the new name right away.
+
+---
+
+## SIP trace
+
+*Licensed version, right SIP trace, set up under Administration → SIP trace.*
+
+AstCDR records the SIP signalling of the PBX (like Homer, without Grafana).
+
+**From a call:** expand the call in the journal and click **Show SIP flow**. The page
+switches to the **ladder diagram** (**← Back** returns to the journal): one column per participant — the trunk or phone (with
+its endpoint name and IP:port) and **Asterisk** in the middle — and one arrow per SIP
+message, from top to bottom in time order. Colours: requests blue, 1xx grey, 2xx green,
+3xx yellow, 4xx–6xx red; *(SDP)* marks messages with a media description. On the left:
+time (ms) and the gap to the previous message.
+
+- On a wide screen the diagram and the message panel scroll independently; the column
+  headings stay at the top.
+- **Click an arrow** to read the complete SIP message on the right, with headers and SDP
+  highlighted. **↑ / ↓** (or the buttons) step through the messages; **Copy** copies it.
+- **RTCP:** the voice-quality reports of the call (packets sent, lost, jitter) are hidden at
+  first, so only the signalling shows. **Show RTCP** adds them as dashed grey arrows to the
+  diagram and to the text and PDF exports; the choice is remembered in this browser.
+- **Legs:** a call usually consists of several SIP dialogs (trunk ↔ Asterisk, Asterisk ↔
+  phone, plus every phone that only rang). Each leg has a colour; untick a leg above the
+  diagram to hide it.
+- *exactly matched* means AstCDR knew the SIP Call-IDs of the call (codec capture is set
+  up). *matched by time and number* is a best guess — unrelated dialogs may appear.
+- **Export text** saves the whole call as a text file: summary, legs, participants, the
+  flow, then every message in full. This is the format to hand a call over for analysis
+  (to your carrier, a colleague or an AI). **Export PDF** contains the same as a document
+  to read or print: the diagram with coloured arrows (the endpoints are repeated at the top
+  of every page), then every message in full — a message only runs onto the next page if it
+  is longer than a page itself. Click an arrow in the PDF to jump to its message.
+  **Export pcap** opens in Wireshark (*Telephony → SIP Flows*); it never contains RTCP,
+  because Asterisk sends RTCP to AstCDR only as a summary, not as the real packet. With
+  **Mask credentials** (on by default, remembered in this browser) the digest response of
+  `Authorization` headers (`response="…"`, from which a SIP password could be guessed) is
+  blanked out on screen, when copying a message and in all exports.
+
+**SIP search:** the **SIP** view in the header lists SIP dialogs (one line per Call-ID),
+newest first. Filters: time range (default: the last hour), type (calls, registrations,
+keepalives, subscriptions, messages, everything), number/extension, trunk/endpoint, IP
+address, device (user agent), method (tick several, e.g. REGISTER and SUBSCRIBE; *All* means
+no restriction — if a ticked method does not belong to the chosen type, the type switches to
+*everything*), response (`4xx` or a code such as `486`) and
+Call-ID. Click the time to open the ladder; tick several lines and **Open selected
+together** to see them in one diagram; **Call** jumps to the call's whole flow. Below the list: the page navigator and *per page*
+(50, 100, 250 or 500 — remembered for your account). **← Back to search** on the ladder page returns to
+the list with your filters.
+
+Messages are kept for the retention set by the administrator (default 14 days for calls,
+2 days for keepalives and registrations).
 
 ---
 
@@ -964,7 +1021,7 @@ shows only once. An admin can view and change your list too.
 
 Users with at least one admin right get a **gear** icon in the header. It opens the first
 admin area they may use; tabs at the top switch between **Settings**, **Users & roles**,
-**Extensions**, **Phone books**, **Speed dials**, **Audit log**, **Backup** and **Updates** —
+**Extensions**, **Phone books**, **Speed dials**, **SIP trace**, **Audit log**, **Backup** and **Updates** —
 each tab only with its right (*Settings* for Settings, Extensions, Phone books and Speed
 dials; Backup for superadmins only). **Back** on these pages (and on your
 account page) returns to the page you came from — journal, panel, statistics or costs.
@@ -1103,6 +1160,7 @@ In the order of the role page. *L* = licensed version only.
 | | Export (CSV/PDF) | Exports of journal, costs and statistics — limited to the journal rights. |
 | | See costs | Cost columns, the costs page and costs in printouts. |
 | | Technical details | Cause number, dialplan context, SIP call ID and addresses in the call details. |
+| | SIP trace *(L)* | The [SIP flow](#sip-trace) of calls, the SIP search and its exports. Contains numbers, IP addresses and authentication headers. |
 | Statistics | Statistics | The statistics page — limited to the journal rights. |
 | Operator panel *(L)* | Open panel | The panel with the visible extensions, queues and trunks; agents pause and log themselves in/out. |
 | | Dial | Dial from your own desk, join conference rooms. |
@@ -1190,6 +1248,14 @@ by field: [CONFIGURATION.md → Phone books](CONFIGURATION.md#phone-books-licens
   of their roles has the right *Add own speed dials* — the page says so if not.
 
 Changes are written to the audit log.
+
+### SIP trace
+
+*Right Settings, licensed version.* Switch the HEP receiver on, set the listen address,
+port, allowed senders, an optional HEP password, the retention and an optional forwarding
+to Homer. The card below shows whether the `cdrj-hep` service runs, what it has received
+and how much is stored; the last card shows the `hep.conf` for Asterisk. Details:
+[CONFIGURATION.md](CONFIGURATION.md#sip-trace-licensed-version).
 
 ### Audit log
 
