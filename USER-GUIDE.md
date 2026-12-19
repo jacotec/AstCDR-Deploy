@@ -460,7 +460,9 @@ a Nextcloud or Active Directory, or for numbers that belong nowhere else.*
 
 - **The list** shows every entry with name, company, numbers and groups; a small note
   symbol marks entries with a note. Search by name, company or number (any notation),
-  filter by group (or *Without group*), sort by last or first name.
+  filter by group (or *Without group*), sort by last or first name. A long list is split
+  into pages; below it, the page navigator and *per page* (50, 100, 250 or 500 — default
+  100, remembered for you).
 - **New entry** / click an entry: first name, last name, company, and one number each for
   **work**, **mobile**, **home** and **other**, plus **groups** and a **note**. A name or
   a company and at least one number are required. Numbers may be written any way
@@ -545,6 +547,14 @@ Call-ID. Click the time to open the ladder; tick several lines and **Open select
 together** to see them in one diagram; **Call** jumps to the call's whole flow. Below the list: the page navigator and *per page*
 (50, 100, 250 or 500 — remembered for your account). **← Back to search** on the ladder page returns to
 the list with your filters.
+
+**Registrations, subscriptions and keepalives** often keep one Call-ID for hours — a phone
+renews its registration every few minutes under the same Call-ID. For these, the list
+shows the **last message within the searched period** (with *since …* when the Call-ID is
+older), and the count and response refer to that period. The ladder then shows only that
+period too, with a note how many messages outside it are hidden and **Show all**; the
+exports match the screen. Calls are always shown in full, even if they began before the
+period.
 
 Messages are kept for the retention set by the administrator (default 14 days for calls,
 2 days for keepalives and registrations).

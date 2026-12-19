@@ -483,7 +483,8 @@ alle ohne Nextcloud oder Active Directory oder für Nummern, die sonst nirgends 
 - **Die Liste** zeigt jeden Eintrag mit Name, Firma, Nummern und Gruppen; ein kleines
   Notiz-Symbol markiert Einträge mit Notiz. Suche nach Name, Firma oder Nummer (jede
   Schreibweise), Filter nach Gruppe (oder *Ohne Gruppe*), Sortierung nach Nach- oder
-  Vorname.
+  Vorname. Eine lange Liste wird in Seiten geteilt; darunter stehen der Seitennavigator und
+  *pro Seite* (50, 100, 250 oder 500 — Vorgabe 100, für dich gemerkt).
 - **Neuer Eintrag** / Klick auf einen Eintrag: Vorname, Nachname, Firma und je eine Nummer
   **Geschäftlich**, **Mobil**, **Privat** und **Sonstige**, dazu **Gruppen** und eine
   **Notiz**. Nötig sind ein Name oder eine Firma und mindestens eine Nummer. Nummern dürfen
@@ -579,6 +580,14 @@ Call-ID. Ein Klick auf die Uhrzeit öffnet das Leiterdiagramm; mehrere Zeilen an
 Ablauf des Anrufs. Unter der Liste: der Seitennavigator und *pro Seite* (50, 100, 250
 oder 500 — wird für dein Konto gemerkt). **← Zurück zur Suche** auf der Diagrammseite bringt dich mit deinen
 Filtern zur Liste zurück.
+
+**Registrierungen, Abos und Keepalives** behalten oft stundenlang eine Call-ID — ein Telefon
+erneuert seine Registrierung alle paar Minuten unter derselben Call-ID. Für sie zeigt die
+Liste die **letzte Nachricht im gesuchten Zeitraum** (mit *seit …*, wenn die Call-ID älter
+ist); Anzahl und Antwort beziehen sich auf diesen Zeitraum. Das Leiterdiagramm zeigt dann
+ebenfalls nur diesen Zeitraum, mit einem Hinweis, wie viele Nachrichten außerhalb
+ausgeblendet sind, und **Alle anzeigen**; die Exporte entsprechen der Anzeige. Anrufe
+erscheinen immer vollständig, auch wenn sie vor dem Zeitraum begonnen haben.
 
 Aufbewahrt werden die Nachrichten so lange, wie der Administrator eingestellt hat (Vorgabe
 14 Tage für Anrufe, 2 Tage für Keepalives und Registrierungen).

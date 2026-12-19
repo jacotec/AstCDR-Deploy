@@ -6,6 +6,25 @@ What changed in each AstCDR release. AstCDR shows a notice when a newer version 
 Your `config.yaml` keeps working across updates — new settings always come with a default.
 A release that needs a manual step says so under **Action required**.
 
+## 2.2.1
+
+2026-12-20
+
+- **Full window width on wide screens:** the pages no longer stop at 1800 pixels. The
+  journal, costs, statistics and phone book use the width up to 2560 pixels, so more
+  columns fit side by side; the panel header and the SIP pages use the full width.
+- **Phone book: entries per page:** below a long phone book you choose 50, 100, 250 or
+  500 entries per page (default 100), like on the SIP page; AstCDR remembers the choice
+  for you. The page navigator now shows page numbers.
+- **App no longer asks before leaving when you follow a link inside AstCDR:** e.g.
+  **Details** on the costs page, or changing *per page* in the journal, asked "Leave app?"
+  although you only moved to another page. Closing the app still asks.
+- **SIP search: registrations follow the searched period:** a phone keeps one Call-ID for
+  its registration for hours, so a search for the last hour listed it with its start time
+  from the afternoon and opened all of its messages. Now registrations, subscriptions and
+  keepalives show their last message within the period (with *since …*), and the ladder and
+  exports show only that period, with **Show all** for the rest. Calls stay complete.
+
 ## 2.2.0
 
 2026-12-18
