@@ -6,6 +6,14 @@ What changed in each AstCDR release. AstCDR shows a notice when a newer version 
 Your `config.yaml` keeps working across updates — new settings always come with a default.
 A release that needs a manual step says so under **Action required**.
 
+## 2.2.2
+
+2026-12-22
+
+- **SIP trace: easier to read columns:** each trunk or phone now stands next to the
+  Asterisk address it talks to. In calls started by Asterisk (click-to-dial, callback) with
+  several Asterisk ports, both Asterisk columns were on the left and all arrows crossed.
+
 ## 2.2.1
 
 2026-12-20

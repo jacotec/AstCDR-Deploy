@@ -513,6 +513,8 @@ message, from top to bottom in time order. Colours: requests blue, 1xx grey, 2xx
 3xx yellow, 4xx–6xx red; *(SDP)* marks messages with a media description. On the left:
 time (ms) and the gap to the previous message.
 
+- Asterisk can appear in **several columns**: over TLS or TCP it uses a separate port for each
+  outgoing connection. Every trunk or phone stands next to the Asterisk address it talks to.
 - On a wide screen the diagram and the message panel scroll independently; the column
   headings stay at the top.
 - **Click an arrow** to read the complete SIP message on the right, with headers and SDP

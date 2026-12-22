@@ -540,6 +540,9 @@ von oben nach unten in zeitlicher Reihenfolge. Farben: Anfragen blau, 1xx grau, 
 3xx gelb, 4xx–6xx rot; *(SDP)* kennzeichnet Nachrichten mit Medienbeschreibung. Links stehen
 die Uhrzeit (ms) und der Abstand zur vorigen Nachricht.
 
+- Asterisk kann in **mehreren Spalten** stehen: Über TLS oder TCP nutzt es für jede ausgehende
+  Verbindung einen eigenen Port. Jedes Amt und jedes Telefon steht neben der
+  Asterisk-Adresse, mit der es spricht.
 - Auf einem breiten Bildschirm scrollen Diagramm und Nachrichtenfeld unabhängig
   voneinander; die Spaltenköpfe bleiben oben stehen.
 - **Pfeil anklicken** zeigt rechts die komplette SIP-Nachricht, Kopfzeilen und SDP
